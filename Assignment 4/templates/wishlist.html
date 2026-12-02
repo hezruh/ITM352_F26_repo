@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <title>Your wishlist — Sole Therapy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+</head>
+<body>
+    <div class="announcement"><p>GOOD SHOES. ZERO BUYER'S REMORSE. <span>All money here is make-believe.</span></p></div>
+    {% include "_store_header.html" %}
+    {% include "_flashes.html" %}
+
+    <main class="store-page">
+        <div class="page-heading">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Saved for later</p>
+            <h1>Your wishlist</h1>
+            <p>Keep an eye on pairs you love, then add them to your pretend cart whenever you like.</p>
+        </div>
+
+        {% if share_links %}
+        <section class="share-panel" aria-label="Share your wishlist">
+            <h2>Your wishlist share link is ready</h2>
+            <div class="share-link-row">
+                <input type="url" readonly value="{{ share_links.url }}" aria-label="Shareable wishlist link">
+            </div>
+            <div class="social-links">
+                <a href="{{ share_links.facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a href="{{ share_links.whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a href="{{ share_links.x }}" target="_blank" rel="noopener noreferrer">X</a>
+            </div>
+            <p class="form-note">Friends can open this link to see your saved pairs.</p>
+        </section>
+        {% endif %}
+
+        {% if products %}
+        <div class="product-grid collection-grid">
+            {% for product in products %}
+            <article class="product-card"
+                     data-name="{{ product.name }}"
+                     data-brand="{{ product.brand }}"
+                     data-category="{{ product.category }}">
+                {% if product.unavailable %}
+                <div class="product-image image-lifestyle cart-placeholder">?</div>
+                {% else %}
+                <a class="product-image-link product-image image-{{ product.category }}"
+                   href="{{ url_for('shoe_detail', product_id=product.id) }}">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }} sneaker">
+                </a>
+                {% endif %}
+                <div class="product-info">
+                    <div class="product-brand">{{ product.brand|upper }}</div>
+                    <div class="product-title-row"><h3>{{ product.name }}</h3></div>
+                    <p class="product-description">{{ product.description }}</p>
+                    <div class="collection-actions">
+                        {% if not product.unavailable %}
+                        <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="return_to" value="wishlist">
+                            <button class="add-button" type="submit">Add to bag <span aria-hidden="true">+</span></button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('toggle_wishlist', product_id=product.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="return_to" value="wishlist">
+                            <button class="text-button" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <form class="share-collection-form" method="post" action="{{ url_for('create_share', collection_type='wishlist') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-dark" type="submit">Share my wishlist <span aria-hidden="true">↗</span></button>
+        </form>
+        {% else %}
+        <div class="empty-collection">
+            <h2>No saved pairs yet.</h2>
+            <p>Tap the heart on a shoe to keep it on your wishlist.</p>
+            <a class="button button-dark" href="{{ url_for('index') }}#featured">Explore shoes <span aria-hidden="true">→</span></a>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

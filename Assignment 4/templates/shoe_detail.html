@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <meta name="description" content="Learn about {{ product.name }} and check size-specific market prices.">
+    <title>{{ product.name }} — Sole Therapy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+</head>
+<body>
+    <div class="announcement">
+        <p>GOOD SHOES. ZERO BUYER'S REMORSE. <span>All money here is make-believe.</span></p>
+    </div>
+    {% include "_store_header.html" %}
+    {% include "_flashes.html" %}
+
+    <main class="shoe-detail-page">
+        <a class="detail-back-link" href="{{ url_for('index') }}#featured">← Back to all shoes</a>
+        <div class="shoe-detail-layout">
+            <div class="shoe-detail-image">
+                <img src="{{ product.image_url }}" alt="{{ product.name }} sneaker">
+            </div>
+            <section class="shoe-detail-copy" aria-labelledby="shoe-title">
+                <p class="shoe-detail-brand">{{ product.brand }}</p>
+                <h1 id="shoe-title">{{ product.name }}</h1>
+                <p class="shoe-detail-bio">{{ shoe_bio }}</p>
+
+                <dl class="shoe-facts">
+                    <div>
+                        <dt>Brand</dt>
+                        <dd>{{ product.brand }}</dd>
+                    </div>
+                    <div>
+                        <dt>Release year</dt>
+                        <dd>{{ product.release_year if product.release_year else "Not listed" }}</dd>
+                    </div>
+                    <div>
+                        <dt>{% if market_feed.is_live %}Available colors{% else %}Preview colors{% endif %}</dt>
+                        <dd>
+                            {% if product.colors %}
+                                {{ product.colors|join(", ") }}
+                            {% else %}
+                                Not listed
+                            {% endif %}
+                        </dd>
+                    </div>
+                </dl>
+
+                <section class="market-size-section" aria-labelledby="market-size-title">
+                    <h2 id="market-size-title">Men's size prices</h2>
+                    <p class="market-size-note" role="status">
+                        {% if market_feed.is_live and product.size_prices %}
+                            {{ market_feed.price_metric }} from {{ market_feed.source }}.
+                            {% if market_feed.updated_at %}Feed updated {{ market_feed.updated_at }}.{% endif %}
+                            Prices are in USD.
+                        {% elif market_feed.is_live %}
+                            {{ market_feed.source }} did not provide size-specific prices for this shoe.
+                        {% else %}
+                            Preview catalog only. Live size-specific market quotes are not configured.
+                        {% endif %}
+                    </p>
+                    <table class="market-price-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Men's US size</th>
+                                <th scope="col">Market price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for quote in size_quotes %}
+                            <tr>
+                                <th scope="row">{{ quote.size }}</th>
+                                <td>
+                                    {% if quote.price is not none %}
+                                        {{ "$%.2f"|format(quote.price) }}
+                                    {% elif market_feed.is_live %}
+                                        <span class="quote-unavailable">No current quote</span>
+                                    {% else %}
+                                        <span class="quote-unavailable">Preview only</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </section>
+
+                {% if market_feed.is_live %}
+                    <a class="market-listing-link shoe-detail-listing"
+                       href="{{ product.product_url }}"
+                       target="_blank" rel="noopener noreferrer">
+                        View {{ market_feed.source }} listing <span aria-hidden="true">↗</span>
+                    </a>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>

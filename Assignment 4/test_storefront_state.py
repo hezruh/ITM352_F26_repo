@@ -1,0 +1,185 @@
+import datetime
+import re
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from Assignment4Program import app
+from popular_shoes import preview_feed
+
+
+class StorefrontStateTests(unittest.TestCase):
+    def setUp(self):
+        self.database_directory = tempfile.TemporaryDirectory()
+        self.previous_database_path = app.config["DATABASE_PATH"]
+        app.config["DATABASE_PATH"] = str(
+            Path(self.database_directory.name) / "storefront.sqlite3"
+        )
+        self.client = app.test_client()
+        self.shoe_id = preview_feed()["products"][0]["id"]
+
+    def tearDown(self):
+        app.config["DATABASE_PATH"] = self.previous_database_path
+        self.database_directory.cleanup()
+
+    def csrf_token(self, client=None):
+        client = client or self.client
+        response = client.get("/")
+        match = re.search(
+            r'name="csrf_token" value="([^"]+)"',
+            response.get_data(as_text=True),
+        )
+        self.assertIsNotNone(match)
+        return match.group(1)
+
+    def post(self, url, client=None, **data):
+        client = client or self.client
+        return client.post(
+            url,
+            data={"csrf_token": self.csrf_token(client), **data},
+            follow_redirects=True,
+        )
+
+    def test_cart_checkout_wallet_closet_and_return(self):
+        self.post(f"/cart/add/{self.shoe_id}")
+        cart_page = self.client.get("/cart").get_data(as_text=True)
+        self.assertIn("Nike Free RN Flyknit", cart_page)
+        self.assertIn("$128.00", cart_page)
+
+        closet_page = self.post("/checkout").get_data(as_text=True)
+        self.assertIn("Your virtual closet", closet_page)
+        self.assertIn("Nike Free RN Flyknit", closet_page)
+        with self.client.session_transaction() as browser_session:
+            self.assertEqual(browser_session["wallet_balance_cents"], 237_200)
+            self.assertEqual(len(browser_session["closet"]), 1)
+            purchase_id = browser_session["closet"][0]["purchase_id"]
+            self.assertNotIn("trending_sample", browser_session)
+
+        returned_page = self.post(
+            f"/closet/return/{purchase_id}"
+        ).get_data(as_text=True)
+        self.assertIn("returned to your pretend wallet", returned_page)
+        with self.client.session_transaction() as browser_session:
+            self.assertEqual(browser_session["wallet_balance_cents"], 250_000)
+            self.assertEqual(browser_session["closet"], [])
+
+    def test_budget_prevents_checkout_and_cart_can_be_removed(self):
+        with self.client.session_transaction() as browser_session:
+            browser_session["wallet_balance_cents"] = 100
+
+        self.post(f"/cart/add/{self.shoe_id}")
+        result = self.post("/checkout")
+        self.assertIn("wallet does not have enough", result.get_data(as_text=True))
+        with self.client.session_transaction() as browser_session:
+            self.assertEqual(browser_session["cart"][self.shoe_id], 1)
+            self.assertEqual(browser_session.get("closet", []), [])
+
+        self.post(f"/cart/remove/{self.shoe_id}")
+        self.assertIn("Your cart is waiting", self.client.get("/cart").get_data(as_text=True))
+
+    def test_unavailable_cart_items_remain_visible_and_removable(self):
+        with self.client.session_transaction() as browser_session:
+            browser_session["cart"] = {"removed-from-catalog": 1}
+
+        cart_page = self.client.get("/cart").get_data(as_text=True)
+        self.assertIn("Pair no longer in catalog", cart_page)
+        self.assertIn("Unavailable", cart_page)
+        checkout_page = self.post("/checkout").get_data(as_text=True)
+        self.assertIn("Some cart items are no longer available", checkout_page)
+
+        self.post("/cart/remove/removed-from-catalog")
+        self.assertIn("Your cart is waiting", self.client.get("/cart").get_data(as_text=True))
+
+    def test_post_routes_reject_missing_csrf_tokens(self):
+        response = self.client.post(f"/cart/add/{self.shoe_id}")
+        self.assertEqual(response.status_code, 400)
+
+    def test_wishlist_can_be_shared_as_a_public_link(self):
+        self.post(f"/wishlist/toggle/{self.shoe_id}")
+        self.assertIn(
+            "Nike Free RN Flyknit",
+            self.client.get("/wishlist").get_data(as_text=True),
+        )
+
+        wishlist_page = self.post("/share/wishlist").get_data(as_text=True)
+        match = re.search(r'value="(http://localhost/shared/[^"]+)"', wishlist_page)
+        self.assertIsNotNone(match)
+
+        friend_client = app.test_client()
+        shared_page = friend_client.get(match.group(1))
+        self.assertEqual(shared_page.status_code, 200)
+        self.assertIn(
+            "Nike Free RN Flyknit",
+            shared_page.get_data(as_text=True),
+        )
+
+    def test_unavailable_wishlist_items_can_be_removed(self):
+        with self.client.session_transaction() as browser_session:
+            browser_session["wishlist"] = ["removed-from-catalog"]
+
+        wishlist_page = self.client.get("/wishlist").get_data(as_text=True)
+        self.assertIn("Pair no longer in catalog", wishlist_page)
+
+        self.post("/wishlist/toggle/removed-from-catalog")
+        self.assertIn("No saved pairs yet", self.client.get("/wishlist").get_data(as_text=True))
+
+    def test_trending_sample_is_stable_until_a_purchase(self):
+        first_page = self.client.get("/trending?period=7d").get_data(as_text=True)
+        first_sample = re.findall(r'data-product-id="([^"]+)"', first_page)
+        second_page = self.client.get("/trending?period=7d").get_data(as_text=True)
+        second_sample = re.findall(r'data-product-id="([^"]+)"', second_page)
+
+        self.assertEqual(len(first_sample), 10)
+        self.assertEqual(first_sample, second_sample)
+
+        self.post(f"/cart/add/{self.shoe_id}")
+        self.post("/checkout")
+        with self.client.session_transaction() as browser_session:
+            self.assertNotIn("trending_sample", browser_session)
+
+        trending_page = self.client.get("/trending?period=all").get_data(as_text=True)
+        self.assertIn('value="all" selected', trending_page)
+        self.assertIn("1 bought", trending_page)
+
+    def test_purchase_counts_are_shared_between_browsers(self):
+        friend_client = app.test_client()
+        self.post(f"/cart/add/{self.shoe_id}", client=friend_client)
+        self.post("/checkout", client=friend_client)
+
+        trending_page = self.client.get("/trending?period=all").get_data(as_text=True)
+        self.assertIn("1 bought", trending_page)
+        self.assertIn("Past 30 days", self.client.get(
+            "/trending?period=30d"
+        ).get_data(as_text=True))
+
+    def test_trending_period_excludes_older_purchases(self):
+        self.client.get("/")
+        purchased_at = (
+            datetime.datetime.now(datetime.timezone.utc)
+            - datetime.timedelta(days=40)
+        ).isoformat(timespec="seconds")
+        connection = sqlite3.connect(app.config["DATABASE_PATH"])
+        with connection:
+            connection.execute(
+                """
+                INSERT INTO purchase_events
+                    (product_id, quantity, unit_price_cents, purchased_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (self.shoe_id, 1, 12800, purchased_at),
+            )
+        connection.close()
+
+        recent = self.client.get(
+            "/trending?period=30d"
+        ).get_data(as_text=True)
+        all_time = self.client.get(
+            "/trending?period=all"
+        ).get_data(as_text=True)
+        self.assertNotIn("1 bought", recent)
+        self.assertIn("1 bought", all_time)
+
+
+if __name__ == "__main__":
+    unittest.main()

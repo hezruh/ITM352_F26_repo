@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <title>Your virtual closet — Sole Therapy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+</head>
+<body>
+    <div class="announcement"><p>GOOD SHOES. ZERO BUYER'S REMORSE. <span>All money here is make-believe.</span></p></div>
+    {% include "_store_header.html" %}
+    {% include "_flashes.html" %}
+
+    <main class="store-page">
+        <div class="page-heading">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Your keepers</p>
+            <h1>Your virtual closet</h1>
+            <p>Every pretend purchase lands here. Return a pair to put its pretend cost back in your wallet.</p>
+        </div>
+
+        {% if share_links %}
+        <section class="share-panel" aria-label="Share your closet">
+            <h2>Your closet share link is ready</h2>
+            <div class="share-link-row">
+                <input type="url" readonly value="{{ share_links.url }}" aria-label="Shareable closet link">
+            </div>
+            <div class="social-links">
+                <a href="{{ share_links.facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a href="{{ share_links.whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a href="{{ share_links.x }}" target="_blank" rel="noopener noreferrer">X</a>
+            </div>
+            <p class="form-note">Friends can open this link to see the shoes in this collection.</p>
+        </section>
+        {% endif %}
+
+        {% if items %}
+        <div class="product-grid collection-grid">
+            {% for item in items %}
+            <article class="product-card">
+                <a class="product-image-link product-image image-lifestyle"
+                   href="{{ url_for('shoe_detail', product_id=item.product_id) }}">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }} sneaker">
+                </a>
+                <div class="product-info">
+                    <div class="product-brand">{{ item.brand|upper }}</div>
+                    <div class="product-title-row"><h3>{{ item.name }}</h3></div>
+                    <p class="product-description">Pretend purchase · ${{ "%.2f"|format(item.price_cents / 100) }}</p>
+                    <form method="post" action="{{ url_for('return_from_closet', purchase_id=item.purchase_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="text-button" type="submit">Return to wallet</button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <form class="share-collection-form" method="post" action="{{ url_for('create_share', collection_type='closet') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-dark" type="submit">Share my closet <span aria-hidden="true">↗</span></button>
+        </form>
+        {% else %}
+        <div class="empty-collection">
+            <h2>Your closet is ready for its first pair.</h2>
+            <p>Check out with pretend money to add a shoe to your collection.</p>
+            <a class="button button-dark" href="{{ url_for('index') }}#featured">Find your first pair <span aria-hidden="true">→</span></a>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

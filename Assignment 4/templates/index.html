@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <meta name="description" content="A no-pressure shoe shopping playground. Browse sneakers, build a wishlist, and spend pretend money.">
+    <title>Sole Therapy — Your shoe-shopping daydream</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+    <script src="{{ url_for('static', filename='shoe-store.js') }}" defer></script>
+</head>
+<body>
+    <div class="announcement">
+        <p>GOOD SHOES. ZERO BUYER'S REMORSE. <span>All money here is make-believe.</span></p>
+    </div>
+
+    {% include "_store_header.html" %}
+    {% include "_flashes.html" %}
+
+    <main>
+        <section class="hero" id="welcome" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <div class="eyebrow"><span class="eyebrow-dot"></span> Your little corner of sneaker heaven</div>
+                <h1 id="hero-title">A new pair<br>of <em>happy.</em></h1>
+                <p class="hero-description">Try on the thrill of the find. Shop the shoes you love with pretend money and absolutely no checkout guilt.</p>
+
+                <form class="welcome-form" id="welcome-form">
+                    <label for="shopper-name">First, what should we call you?</label>
+                    <div class="welcome-input-row">
+                        <input id="shopper-name" name="shopper-name" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" required>
+                        <button class="button button-dark" type="submit">Come on in <span aria-hidden="true">→</span></button>
+                    </div>
+                    <p class="form-note">No sign-up, no real spending. Just shoes.</p>
+                </form>
+
+                <div class="hero-social-proof">
+                    <div class="avatar-stack" aria-hidden="true"><span>J</span><span>M</span><span>A</span><span>+</span></div>
+                    <p><strong>A feel-good fit check</strong><br>made for your inner shopaholic</p>
+                </div>
+            </div>
+
+            <div class="hero-art">
+                <div class="hero-orbit orbit-one"></div>
+                <div class="hero-orbit orbit-two"></div>
+                <div class="hero-tag tag-top"><span>THE MOOD</span><strong>Weekend<br>energy</strong></div>
+                <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="White and orange Nike sneaker on a clean studio background">
+                <div class="hero-caption"><span class="caption-star" aria-hidden="true">✳</span><span><small>THE ONLY THING ON YOUR MIND</small><strong>That perfect pair.</strong></span></div>
+                <div class="hero-tag tag-bottom"><span>GOOD FOR</span><strong>Zero<br>regrets</strong></div>
+            </div>
+            <div class="hero-bottom-note"><span>01</span> FIND YOUR FEEL-GOOD FIT <span class="note-line"></span> SCROLL TO EXPLORE <span aria-hidden="true">↓</span></div>
+        </section>
+
+        <section class="featured-section" id="featured" aria-labelledby="featured-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow section-eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        {% if market_feed.is_live %}Market volume · {{ market_feed.source }}{% else %}Demo catalog{% endif %}
+                    </p>
+                    <h2 id="featured-title">
+                        {% if market_feed.is_live %}Most-sold sneakers, <em>by volume.</em>{% else %}Preview the shoe rack, <em>just for fun.</em>{% endif %}
+                    </h2>
+                </div>
+                <a class="text-link" href="#featured">Explore the shoe rack <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="market-feed-note" role="status">
+                {{ market_feed.notice }}
+                {% if market_feed.is_live %}
+                    {% if market_feed.updated_at %}Updated {{ market_feed.updated_at }}.{% endif %}
+                    Prices shown in USD.
+                {% endif %}
+            </p>
+
+            <div class="product-grid" id="product-grid">
+                {% for product in market_feed.products %}
+                <article class="product-card"
+                         data-name="{{ product.name }}"
+                         data-brand="{{ product.brand }}"
+                         data-category="{{ product.category }}">
+                    <div class="product-image image-{{ product.category }}">
+                        <span class="product-badge">
+                            {% if market_feed.is_live %}TOP {{ loop.index }}{% else %}PREVIEW{% endif %}
+                        </span>
+                        <form method="post" action="{{ url_for('toggle_wishlist', product_id=product.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="return_to" value="index">
+                            <button class="wishlist-button" type="submit"
+                                    aria-label="Toggle {{ product.name }} on wishlist"
+                                    aria-pressed="{{ 'true' if product.id in wishlist_ids else 'false' }}">
+                                {{ "♥" if product.id in wishlist_ids else "♡" }}
+                            </button>
+                        </form>
+                        <a class="product-image-link"
+                           href="{{ url_for('shoe_detail', product_id=product.id) }}"
+                           aria-label="View details for {{ product.name }}">
+                            <img src="{{ product.image_url }}" alt="{{ product.name }} sneaker">
+                        </a>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-brand">{{ product.brand|upper }}</div>
+                        <div class="product-title-row">
+                            <h3>
+                                <a href="{{ url_for('shoe_detail', product_id=product.id) }}">
+                                    {{ product.name }}
+                                </a>
+                            </h3>
+                            {% if market_feed.is_live %}
+                                <span class="product-volume">{{ "{:,}".format(product.units_sold) }} sold</span>
+                            {% endif %}
+                        </div>
+                        <p class="product-description">{{ product.description }}</p>
+                        <div class="product-buy-row">
+                            <strong>{{ "$%.2f"|format(product.price) }}</strong>
+                            <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="return_to" value="index">
+                                <button class="add-button" type="submit"
+                                        aria-label="Add {{ product.name }} to your bag">Add to bag <span aria-hidden="true">+</span></button>
+                            </form>
+                        </div>
+                        {% if market_feed.is_live %}
+                            <a class="market-listing-link" href="{{ product.product_url }}"
+                               target="_blank" rel="noopener noreferrer">
+                                View {{ market_feed.source }} listing <span aria-hidden="true">↗</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            <p class="empty-state" id="empty-state" {% if market_feed.products %}hidden{% endif %}>
+                {% if market_feed.products %}No pairs found. Try another search or style.{% else %}No shoes were returned by the configured feed.{% endif %}
+            </p>
+        </section>
+
+        <section class="promise-strip" aria-label="Sole Therapy promise">
+            <span aria-hidden="true">✳</span>
+            <p>All the fun of finding your next favorite pair. <strong>None of the real-life price tag.</strong></p>
+            <a href="#welcome">That's the Sole Therapy promise <span aria-hidden="true">↗</span></a>
+        </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <title>Trending shoes — Sole Therapy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+</head>
+<body>
+    <div class="announcement"><p>GOOD SHOES. ZERO BUYER'S REMORSE. <span>All money here is make-believe.</span></p></div>
+    {% include "_store_header.html" %}
+    {% include "_flashes.html" %}
+
+    <main class="store-page">
+        <div class="page-heading trending-heading">
+            <div>
+                <p class="eyebrow"><span class="eyebrow-dot"></span> Community picks</p>
+                <h1>What's trending</h1>
+                <p>Ranked from completed pretend purchases by visitors to this Sole Therapy server.</p>
+            </div>
+            <form class="period-filter" method="get" action="{{ url_for('trending') }}">
+                <label for="trending-period">Time period</label>
+                <select id="trending-period" name="period">
+                    {% for period_code, period_option in period_options.items() %}
+                    <option value="{{ period_code }}" {% if period == period_code %}selected{% endif %}>
+                        {{ period_option[0] }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button class="button button-dark" type="submit">Update</button>
+            </form>
+        </div>
+        <p class="market-feed-note" role="status">
+            Shoes with purchases rank first. If there are fewer than 10, remaining slots are sample picks saved in this browser until you complete a purchase.
+        </p>
+
+        {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+            <article class="product-card" data-product-id="{{ product.id }}">
+                <div class="product-image image-{{ product.category }}">
+                    <span class="product-badge">
+                        {% if product.trend_type == "bought" %}
+                            {{ product.purchase_count }} bought
+                        {% else %}
+                            Discover
+                        {% endif %}
+                    </span>
+                    <a class="product-image-link"
+                       href="{{ url_for('shoe_detail', product_id=product.id) }}"
+                       aria-label="View details for {{ product.name }}">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }} sneaker">
+                    </a>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">{{ product.brand|upper }}</div>
+                    <div class="product-title-row">
+                        <h3><a href="{{ url_for('shoe_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+                    </div>
+                    <p class="product-description">{{ product.description }}</p>
+                    <div class="product-buy-row">
+                        <strong>{{ "$%.2f"|format(product.price) }}</strong>
+                        <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="return_to" value="trending">
+                            <button class="add-button" type="submit">Add to bag <span aria-hidden="true">+</span></button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-collection">
+            <h2>No shoes are available to trend yet.</h2>
+            <a class="button button-dark" href="{{ url_for('index') }}#featured">Browse the shoes <span aria-hidden="true">→</span></a>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

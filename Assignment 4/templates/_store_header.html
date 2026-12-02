@@ -1,0 +1,56 @@
+<header class="site-header" id="top">
+    <div class="header-main">
+        <a class="wordmark" href="{{ url_for('index') }}#top" aria-label="Sole Therapy home">
+            <span class="wordmark-mark" aria-hidden="true">s.</span>
+            <span>sole<span class="wordmark-light">therapy</span></span>
+        </a>
+
+        {% if show_search|default(false) %}
+        <div class="delivery-note">
+            <span class="delivery-icon" aria-hidden="true">✳</span>
+            <span><small>Your next happy place</small><strong>The virtual closet</strong></span>
+        </div>
+        <form class="search-bar" id="search-form" role="search">
+            <label class="sr-only" for="category-filter">Filter shoes by style</label>
+            <select id="category-filter" aria-label="Filter by shoe style">
+                <option value="all">All shoes</option>
+                <option value="lifestyle">Lifestyle</option>
+                <option value="running">Running</option>
+                <option value="trail">Trail</option>
+            </select>
+            <label class="sr-only" for="shoe-search">Search shoes</label>
+            <input id="shoe-search" type="search" placeholder="Find your next favorite pair">
+            <button type="submit" aria-label="Search shoes"><span aria-hidden="true">⌕</span></button>
+        </form>
+        {% else %}
+        <div class="delivery-note">
+            <span class="delivery-icon" aria-hidden="true">✳</span>
+            <span><small>Make-believe money</small><strong>Real favorite pairs</strong></span>
+        </div>
+        {% endif %}
+
+        <div class="header-actions">
+            <div class="wallet-chip">
+                <span aria-hidden="true">✦</span>
+                <span><small>Dream budget</small><strong>${{ "%.2f"|format(wallet_balance) }}</strong></span>
+            </div>
+            <a class="header-link account-link" href="{{ url_for('index') }}#welcome">
+                <small id="account-greeting">Just browsing?</small>
+                <strong>Your profile</strong>
+            </a>
+            <a class="cart-link" href="{{ url_for('cart') }}"
+               aria-label="Shopping bag, {{ cart_count }} items">
+                <span aria-hidden="true">▱</span><span class="cart-count" id="cart-count">{{ cart_count }}</span>
+            </a>
+        </div>
+    </div>
+
+    <nav class="shop-nav" aria-label="Shop navigation">
+        <a class="nav-featured" href="{{ url_for('index') }}#featured"><span aria-hidden="true">☰</span> Shop all shoes</a>
+        <a href="{{ url_for('index') }}#featured" data-nav-filter="running">Run club</a>
+        <a href="{{ url_for('index') }}#featured" data-nav-filter="lifestyle">Everyday icons</a>
+        <a href="{{ url_for('trending', period='30d') }}">Trending now <span class="nav-spark" aria-hidden="true">↗</span></a>
+        <a href="{{ url_for('closet') }}">Virtual closet</a>
+        <a href="{{ url_for('wishlist') }}" class="nav-saved">♡ Wishlist <span id="wishlist-count">{{ wishlist_count }}</span></a>
+    </nav>
+</header>
