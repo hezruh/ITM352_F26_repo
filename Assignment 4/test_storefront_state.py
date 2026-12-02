@@ -64,6 +64,21 @@ class StorefrontStateTests(unittest.TestCase):
             self.assertEqual(browser_session["wallet_balance_cents"], 250_000)
             self.assertEqual(browser_session["closet"], [])
 
+    def test_detail_page_adds_shoe_and_stays_on_detail_page(self):
+        detail_url = f"/shoes/{self.shoe_id}"
+        detail_page = self.client.get(detail_url).get_data(as_text=True)
+        self.assertIn("Add to Bag", detail_page)
+
+        result = self.post(
+            f"/cart/add/{self.shoe_id}",
+            return_to="detail",
+        )
+        self.assertEqual(result.request.path, detail_url)
+        self.assertIn("Nike Free RN Flyknit", result.get_data(as_text=True))
+        self.assertIn("added to your pretend cart", result.get_data(as_text=True))
+        with self.client.session_transaction() as browser_session:
+            self.assertEqual(browser_session["cart"][self.shoe_id], 1)
+
     def test_budget_prevents_checkout_and_cart_can_be_removed(self):
         with self.client.session_transaction() as browser_session:
             browser_session["wallet_balance_cents"] = 100

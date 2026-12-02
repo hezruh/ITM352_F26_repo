@@ -155,13 +155,17 @@ def _to_cents(price):
     )
 
 
-def _form_return_target():
+def _form_return_target(product_id=None):
+    return_to = request.form.get("return_to")
+    if return_to == "detail" and product_id:
+        return url_for("shoe_detail", product_id=product_id)
+
     targets = {
         "index": url_for("index"),
         "wishlist": url_for("wishlist"),
         "trending": url_for("trending"),
     }
-    return targets.get(request.form.get("return_to"), url_for("index"))
+    return targets.get(return_to, url_for("index"))
 
 
 def _cart_items(catalog):
@@ -373,7 +377,7 @@ def add_to_cart(product_id):
     cart[product_id] = cart.get(product_id, 0) + 1
     session.modified = True
     flash(f"{product['name']} added to your pretend cart.", "success")
-    return redirect(_form_return_target())
+    return redirect(_form_return_target(product_id))
 
 
 @app.route("/cart", methods=["GET"])
@@ -552,7 +556,7 @@ def toggle_wishlist(product_id):
         wishlist_ids.append(product_id)
         flash(f"{product['name']} saved to your wishlist.", "success")
     session.modified = True
-    return redirect(_form_return_target())
+    return redirect(_form_return_target(product_id))
 
 
 @app.post("/share/<collection_type>")
