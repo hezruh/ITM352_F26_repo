@@ -1,0 +1,16 @@
+{% macro image_credit(product) -%}
+    {% if product.image_credit and product.image_source_url %}
+    <p class="image-credit">
+        <a href="{{ product.image_source_url }}" target="_blank" rel="noopener noreferrer">
+            Photo: {{ product.image_credit }} - {{ product.image_title }}
+        </a>
+        {% if product.image_license %}
+            {% if product.image_license_url %}
+                · <a href="{{ product.image_license_url }}" target="_blank" rel="noopener noreferrer">{{ product.image_license }}</a>
+            {% else %}
+                · {{ product.image_license }}
+            {% endif %}
+        {% endif %}
+    </p>
+    {% endif %}
+{%- endmacro %}
