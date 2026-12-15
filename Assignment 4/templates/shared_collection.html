@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+{% from "_image_credit.html" import image_credit %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,6 +33,7 @@
                     <div class="product-brand">{{ product.brand|upper }}</div>
                     <div class="product-title-row"><h3>{{ product.name }}</h3></div>
                     <p class="product-description">{{ product.description }}</p>
+                    {{ image_credit(product) }}
                     <a class="text-button" href="{{ url_for('shoe_detail', product_id=product.id) }}">View shoe details</a>
                 </div>
             </article>

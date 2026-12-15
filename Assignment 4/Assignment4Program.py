@@ -35,6 +35,7 @@ from popular_shoes import (
 ASSIGNMENT_DIR = Path(__file__).resolve().parent
 DEFAULT_BUDGET_CENTS = 250_000
 TRENDING_LIMIT = 10
+LEGACY_CART_SIZE_KEY = "__unselected__"
 TRENDING_PERIODS = {
     "24h": ("Past 24 hours", timedelta(hours=24)),
     "7d": ("Past 7 days", timedelta(days=7)),
@@ -124,7 +125,9 @@ def _store_context():
         "wallet_balance_cents", DEFAULT_BUDGET_CENTS
     )
     return {
-        "cart_count": sum(cart.values()) if isinstance(cart, dict) else 0,
+        "cart_count": sum(
+            quantity for _product_id, _size, quantity in _cart_lines(cart)
+        ),
         "wallet_balance_cents": wallet_balance_cents,
         "wallet_balance": wallet_balance_cents / 100,
         "wishlist_count": len(wishlist) if isinstance(wishlist, list) else 0,
@@ -145,6 +148,35 @@ def _market_feed_or_preview():
 
 def _catalog(market_feed):
     return {product["id"]: product for product in market_feed["products"]}
+
+
+def _cart_lines(cart):
+    if not isinstance(cart, dict):
+        return
+    for product_id, quantities in cart.items():
+        if isinstance(quantities, dict):
+            for size, quantity in quantities.items():
+                yield (
+                    product_id,
+                    None if size == LEGACY_CART_SIZE_KEY else size,
+                    quantity,
+                )
+        else:
+            yield product_id, None, quantities
+
+
+def _size_options(product):
+    size_prices = product.get("size_prices", {})
+    estimated_sizes = set(product.get("estimated_sizes", []))
+    return [
+        {
+            "size": size,
+            "price": size_prices[size],
+            "estimated": size in estimated_sizes,
+        }
+        for size in MEN_SIZE_KEYS
+        if size_prices.get(size) is not None
+    ]
 
 
 def _to_cents(price):
@@ -171,10 +203,7 @@ def _form_return_target(product_id=None):
 def _cart_items(catalog):
     items = []
     cart = session.get("cart", {})
-    if not isinstance(cart, dict):
-        return items
-
-    for product_id, quantity in cart.items():
+    for product_id, size, quantity in _cart_lines(cart):
         product = catalog.get(product_id)
         if product is None:
             items.append(
@@ -183,6 +212,7 @@ def _cart_items(catalog):
                     "name": "Pair no longer in catalog",
                     "brand": "",
                     "image_url": "",
+                    "size": size,
                     "quantity": quantity,
                     "unit_price_cents": 0,
                     "line_total_cents": 0,
@@ -190,14 +220,21 @@ def _cart_items(catalog):
                 }
             )
             continue
-        unit_price_cents = _to_cents(product["price"])
+        size_price = (
+            product.get("size_prices", {}).get(size)
+            if size is not None
+            else product["price"]
+        )
+        unavailable = size_price is None
+        unit_price_cents = 0 if unavailable else _to_cents(size_price)
         items.append(
             {
                 **product,
+                "size": size,
                 "quantity": quantity,
                 "unit_price_cents": unit_price_cents,
                 "line_total_cents": unit_price_cents * quantity,
-                "unavailable": False,
+                "unavailable": unavailable,
             }
         )
     return items
@@ -214,6 +251,21 @@ def _closet_items(catalog):
                 "brand": product.get("brand", owned_item.get("brand", "")),
                 "image_url": product.get(
                     "image_url", owned_item.get("image_url", "")
+                ),
+                "image_credit": product.get(
+                    "image_credit", owned_item.get("image_credit", "")
+                ),
+                "image_title": product.get(
+                    "image_title", owned_item.get("image_title", "")
+                ),
+                "image_source_url": product.get(
+                    "image_source_url", owned_item.get("image_source_url", "")
+                ),
+                "image_license": product.get(
+                    "image_license", owned_item.get("image_license", "")
+                ),
+                "image_license_url": product.get(
+                    "image_license_url", owned_item.get("image_license_url", "")
                 ),
             }
         )
@@ -339,9 +391,17 @@ def _trending_products(market_feed, period):
 @app.route("/", methods=["GET"])
 def index():
     """Render the storefront with ranked market data or labeled preview shoes."""
+    market_feed = _market_feed_or_preview()
+    market_feed = {
+        **market_feed,
+        "products": [
+            {**product, "size_options": _size_options(product)}
+            for product in market_feed["products"]
+        ],
+    }
     return render_template(
         "index.html",
-        market_feed=_market_feed_or_preview(),
+        market_feed=market_feed,
         show_search=True,
     )
 
@@ -354,8 +414,17 @@ def shoe_detail(product_id):
     if product is None:
         abort(404)
 
+    size_prices = product.get("size_prices", {})
+    estimated_sizes = set(product.get("estimated_sizes", []))
     size_quotes = [
-        {"size": size, "price": product.get("size_prices", {}).get(size)}
+        {
+            "size": size,
+            "price": size_prices.get(size),
+            "estimated": size in estimated_sizes,
+            "not_for_sale": (
+                size in size_prices and size_prices[size] is None
+            ),
+        }
         for size in MEN_SIZE_KEYS
     ]
     return render_template(
@@ -373,10 +442,27 @@ def add_to_cart(product_id):
     product = _catalog(_market_feed_or_preview()).get(product_id)
     if product is None:
         abort(404)
+    size = request.form.get("size", "")
+    size_price = product.get("size_prices", {}).get(size)
+    if size not in MEN_SIZE_KEYS or size_price is None:
+        flash("Choose a size with an available price before adding this shoe.", "error")
+        return redirect(_form_return_target(product_id))
+
     cart = session.setdefault("cart", {})
-    cart[product_id] = cart.get(product_id, 0) + 1
+    sizes = cart.get(product_id)
+    if not isinstance(sizes, dict):
+        sizes = (
+            {LEGACY_CART_SIZE_KEY: sizes}
+            if isinstance(sizes, int) and sizes > 0
+            else {}
+        )
+        cart[product_id] = sizes
+    sizes[size] = sizes.get(size, 0) + 1
     session.modified = True
-    flash(f"{product['name']} added to your pretend cart.", "success")
+    flash(
+        f"{product['name']} size {size} added to your pretend cart.",
+        "success",
+    )
     return redirect(_form_return_target(product_id))
 
 
@@ -397,8 +483,26 @@ def cart():
 def remove_from_cart(product_id):
     _require_csrf_token()
     cart_items = session.get("cart", {})
+    removed = False
     if isinstance(cart_items, dict) and product_id in cart_items:
-        del cart_items[product_id]
+        size = request.form.get("size")
+        quantities = cart_items[product_id]
+        if isinstance(quantities, dict):
+            if size is None and LEGACY_CART_SIZE_KEY in quantities:
+                del quantities[LEGACY_CART_SIZE_KEY]
+                removed = True
+            elif size in quantities:
+                del quantities[size]
+                removed = True
+            elif size is None:
+                del cart_items[product_id]
+                removed = True
+            if not quantities and product_id in cart_items:
+                del cart_items[product_id]
+        else:
+            del cart_items[product_id]
+            removed = True
+    if removed:
         session.modified = True
         flash("The shoe was removed from your cart.", "success")
     return redirect(url_for("cart"))
@@ -408,23 +512,43 @@ def remove_from_cart(product_id):
 def checkout():
     _require_csrf_token()
     cart = session.get("cart", {})
-    if not isinstance(cart, dict) or not cart:
+    cart_lines = list(_cart_lines(cart))
+    if not cart_lines:
         flash("Your cart is empty.", "error")
         return redirect(url_for("cart"))
 
     catalog = _catalog(_market_feed_or_preview())
-    unavailable = [product_id for product_id in cart if product_id not in catalog]
+    unavailable = [
+        (product_id, size)
+        for product_id, size, _quantity in cart_lines
+        if product_id not in catalog
+        or (
+            size is not None
+            and catalog[product_id].get("size_prices", {}).get(size) is None
+        )
+    ]
     if unavailable:
-        flash("Some cart items are no longer available. Remove them to continue.", "error")
+        flash(
+            "Some cart items or sizes are no longer available. "
+            "Remove them to continue.",
+            "error",
+        )
         return redirect(url_for("cart"))
 
     purchases = []
     total_cents = 0
-    for product_id, quantity in cart.items():
+    for product_id, size, quantity in cart_lines:
         product = catalog[product_id]
-        unit_price_cents = _to_cents(product["price"])
+        size_price = (
+            product.get("size_prices", {}).get(size)
+            if size is not None
+            else product["price"]
+        )
+        unit_price_cents = _to_cents(size_price)
         total_cents += unit_price_cents * quantity
-        purchases.append((product_id, quantity, unit_price_cents, product))
+        purchases.append(
+            (product_id, size, quantity, unit_price_cents, product)
+        )
 
     wallet_cents = session.get("wallet_balance_cents", DEFAULT_BUDGET_CENTS)
     if total_cents > wallet_cents:
@@ -443,7 +567,7 @@ def checkout():
                 """,
                 [
                     (product_id, quantity, unit_price_cents, purchased_at)
-                    for product_id, quantity, unit_price_cents, _product
+                    for product_id, _size, quantity, unit_price_cents, _product
                     in purchases
                 ],
             )
@@ -453,15 +577,21 @@ def checkout():
         return redirect(url_for("cart"))
 
     closet = session.setdefault("closet", [])
-    for product_id, quantity, unit_price_cents, product in purchases:
+    for product_id, size, quantity, unit_price_cents, product in purchases:
         for _ in range(quantity):
             closet.append(
                 {
                     "purchase_id": secrets.token_urlsafe(12),
                     "product_id": product_id,
+                    "size": size,
                     "name": product["name"],
                     "brand": product["brand"],
                     "image_url": product["image_url"],
+                    "image_credit": product.get("image_credit", ""),
+                    "image_title": product.get("image_title", ""),
+                    "image_source_url": product.get("image_source_url", ""),
+                    "image_license": product.get("image_license", ""),
+                    "image_license_url": product.get("image_license_url", ""),
                     "price_cents": unit_price_cents,
                 }
             )

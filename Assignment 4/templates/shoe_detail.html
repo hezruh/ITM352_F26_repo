@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+{% from "_image_credit.html" import image_credit %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,6 +25,7 @@
             <div class="shoe-detail-image">
                 <img src="{{ product.image_url }}" alt="{{ product.name }} sneaker">
             </div>
+            {{ image_credit(product) }}
             <section class="shoe-detail-copy" aria-labelledby="shoe-title">
                 <p class="shoe-detail-brand">{{ product.brand }}</p>
                 <h1 id="shoe-title">{{ product.name }}</h1>
@@ -51,13 +53,9 @@
                 </dl>
 
                 <div class="product-buy-row shoe-detail-buy-row">
-                    <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="hidden" name="return_to" value="detail">
-                        <button class="add-button" type="submit">
-                            Add to Bag <span aria-hidden="true">+</span>
-                        </button>
-                    </form>
+                    <a class="add-button choose-size-link" href="#market-size-title">
+                        Choose a size below <span aria-hidden="true">↓</span>
+                    </a>
                 </div>
 
                 <section class="market-size-section" aria-labelledby="market-size-title">
@@ -69,15 +67,20 @@
                             Prices are in USD.
                         {% elif market_feed.is_live %}
                             {{ market_feed.source }} did not provide size-specific prices for this shoe.
+                        {% elif product.size_prices %}
+                            {{ market_feed.price_metric }}. Sizes missing from screenshots are estimated from the nearest available screenshot prices. Static USD snapshot; prices may have changed.
                         {% else %}
-                            Preview catalog only. Live size-specific market quotes are not configured.
+                            Preview catalog only. Size-specific prices are not available for this shoe.
                         {% endif %}
                     </p>
                     <table class="market-price-table">
                         <thead>
                             <tr>
                                 <th scope="col">Men's US size</th>
-                                <th scope="col">Market price</th>
+                                <th scope="col">
+                                    {{ "Market price" if market_feed.is_live else "Screenshot price / estimate" }}
+                                </th>
+                                <th scope="col">Add</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -86,11 +89,24 @@
                                 <th scope="row">{{ quote.size }}</th>
                                 <td>
                                     {% if quote.price is not none %}
-                                        {{ "$%.2f"|format(quote.price) }}
+                                        {% if quote.estimated %}Estimated {% endif %}{{ "$%.2f"|format(quote.price) }}
                                     {% elif market_feed.is_live %}
                                         <span class="quote-unavailable">No current quote</span>
+                                    {% elif quote.not_for_sale %}
+                                        <span class="quote-unavailable">Shoe not for sale in this size</span>
                                     {% else %}
-                                        <span class="quote-unavailable">Preview only</span>
+                                        <span class="quote-unavailable">Price not available for this size</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if quote.price is not none %}
+                                    <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="size" value="{{ quote.size }}">
+                                        <input type="hidden" name="return_to" value="detail">
+                                        <button class="add-button size-add-button" type="submit"
+                                                aria-label="Add size {{ quote.size }} to bag">Add</button>
+                                    </form>
                                     {% endif %}
                                 </td>
                             </tr>

@@ -40,7 +40,7 @@ The endpoint must use HTTPS and return JSON in this shape:
       "size_prices": {
         "5.5": 145.00,
         "6": 148.00,
-        "15": 190.00
+        "12.5": 190.00
       }
     }
   ]
@@ -49,11 +49,15 @@ The endpoint must use HTTPS and return JSON in this shape:
 
 `units_sold` should already represent comparable aggregated volume for each
 shoe and the `period` reporting window. Prices must be in USD. The page sorts
-descending and displays up to the top 20.
-Only `lifestyle`, `running`, and `trail` categories are currently supported.
+descending and displays up to the top 30. Supported shoe types are `lifestyle`,
+`running`, `trail`, `basketball`, and `skateboarding`. The home-page type and
+release-era filters can be combined with the text search.
 Image and product links must use HTTPS. Results are cached in-process for 15
-minutes. Without a configured feed, the page clearly labels 20 locally listed
+minutes. Without a configured feed, the page clearly labels 30 locally listed
 preview shoes as demo data rather than presenting them as marketplace rankings.
+The ten added preview shoes use model-specific images with linked source, creator,
+title, and license or rights information displayed alongside each image. The
+Pegasus 41 image is a Nike newsroom image and is marked rights reserved.
 
 Clicking a shoe image or name opens its detail page. The bio is composed from
 the product description, brand, release year, colors, and category supplied by
@@ -61,9 +65,20 @@ the catalog. `colors`, `release_year`, `description`, and `size_prices` are
 optional; omitted facts are shown as unavailable rather than guessed. When
 `size_prices` contains values, `price_metric` is required and should identify
 what those current market prices represent (for example, lowest current ask).
-Use men's US sizes from 5.5 through 15 in half-size increments as string keys;
-the page lists all 20 sizes and marks any missing quote as unavailable. Quotes
-are only described as live when they come from the configured authorized feed.
+Use men's US sizes from 5.5 through 12.5 in half-size increments as string keys;
+the page lists all 15 sizes and marks any missing live quote as unavailable.
+Quotes are only described as live when they come from the configured authorized
+feed. The local preview catalog shows static size prices transcribed from the
+user-provided screenshots. Missing preview prices are estimated by linear
+interpolation between the nearest known sizes, or by carrying the nearest known
+price outward at the size-range edges; estimates are rounded to whole dollars
+and labeled as estimates. Sizes explicitly marked `BID` remain unavailable for
+sale and are never estimated. All preview prices remain static and are not live.
+
+The home-page quick-add control asks shoppers to choose a size before adding the
+shoe. Shoe detail tables provide a size-specific add button for each size with
+an available price. The cart and virtual closet retain the selected size and
+charge the selected size's quote.
 
 ## Simulator features
 

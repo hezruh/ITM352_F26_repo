@@ -18,6 +18,7 @@ class StorefrontStateTests(unittest.TestCase):
         )
         self.client = app.test_client()
         self.shoe_id = preview_feed()["products"][0]["id"]
+        self.shoe_size = "9"
 
     def tearDown(self):
         app.config["DATABASE_PATH"] = self.previous_database_path
@@ -42,17 +43,20 @@ class StorefrontStateTests(unittest.TestCase):
         )
 
     def test_cart_checkout_wallet_closet_and_return(self):
-        self.post(f"/cart/add/{self.shoe_id}")
+        self.post(f"/cart/add/{self.shoe_id}", size=self.shoe_size)
         cart_page = self.client.get("/cart").get_data(as_text=True)
         self.assertIn("Nike Free RN Flyknit", cart_page)
-        self.assertIn("$128.00", cart_page)
+        self.assertIn("US 9", cart_page)
+        self.assertIn("$165.00", cart_page)
 
         closet_page = self.post("/checkout").get_data(as_text=True)
         self.assertIn("Your virtual closet", closet_page)
         self.assertIn("Nike Free RN Flyknit", closet_page)
+        self.assertIn("Men's US size 9", closet_page)
         with self.client.session_transaction() as browser_session:
-            self.assertEqual(browser_session["wallet_balance_cents"], 237_200)
+            self.assertEqual(browser_session["wallet_balance_cents"], 233_500)
             self.assertEqual(len(browser_session["closet"]), 1)
+            self.assertEqual(browser_session["closet"][0]["size"], "9")
             purchase_id = browser_session["closet"][0]["purchase_id"]
             self.assertNotIn("trending_sample", browser_session)
 
@@ -67,30 +71,41 @@ class StorefrontStateTests(unittest.TestCase):
     def test_detail_page_adds_shoe_and_stays_on_detail_page(self):
         detail_url = f"/shoes/{self.shoe_id}"
         detail_page = self.client.get(detail_url).get_data(as_text=True)
-        self.assertIn("Add to Bag", detail_page)
+        self.assertIn("Choose a size below", detail_page)
+        self.assertIn('name="size" value="9"', detail_page)
 
         result = self.post(
             f"/cart/add/{self.shoe_id}",
+            size=self.shoe_size,
             return_to="detail",
         )
         self.assertEqual(result.request.path, detail_url)
         self.assertIn("Nike Free RN Flyknit", result.get_data(as_text=True))
         self.assertIn("added to your pretend cart", result.get_data(as_text=True))
         with self.client.session_transaction() as browser_session:
-            self.assertEqual(browser_session["cart"][self.shoe_id], 1)
+            self.assertEqual(
+                browser_session["cart"][self.shoe_id][self.shoe_size],
+                1,
+            )
 
     def test_budget_prevents_checkout_and_cart_can_be_removed(self):
         with self.client.session_transaction() as browser_session:
             browser_session["wallet_balance_cents"] = 100
 
-        self.post(f"/cart/add/{self.shoe_id}")
+        self.post(f"/cart/add/{self.shoe_id}", size=self.shoe_size)
         result = self.post("/checkout")
         self.assertIn("wallet does not have enough", result.get_data(as_text=True))
         with self.client.session_transaction() as browser_session:
-            self.assertEqual(browser_session["cart"][self.shoe_id], 1)
+            self.assertEqual(
+                browser_session["cart"][self.shoe_id][self.shoe_size],
+                1,
+            )
             self.assertEqual(browser_session.get("closet", []), [])
 
-        self.post(f"/cart/remove/{self.shoe_id}")
+        self.post(
+            f"/cart/remove/{self.shoe_id}",
+            size=self.shoe_size,
+        )
         self.assertIn("Your cart is waiting", self.client.get("/cart").get_data(as_text=True))
 
     def test_unavailable_cart_items_remain_visible_and_removable(self):
@@ -101,10 +116,39 @@ class StorefrontStateTests(unittest.TestCase):
         self.assertIn("Pair no longer in catalog", cart_page)
         self.assertIn("Unavailable", cart_page)
         checkout_page = self.post("/checkout").get_data(as_text=True)
-        self.assertIn("Some cart items are no longer available", checkout_page)
+        self.assertIn("Some cart items or sizes are no longer available", checkout_page)
 
         self.post("/cart/remove/removed-from-catalog")
         self.assertIn("Your cart is waiting", self.client.get("/cart").get_data(as_text=True))
+
+    def test_add_to_cart_requires_a_size_with_a_price(self):
+        response = self.post(
+            f"/cart/add/{self.shoe_id}",
+            size="6",
+            return_to="detail",
+        )
+
+        self.assertIn(
+            "Choose a size with an available price",
+            response.get_data(as_text=True),
+        )
+        with self.client.session_transaction() as browser_session:
+            self.assertNotIn("cart", browser_session)
+
+    def test_sized_add_preserves_a_legacy_cart_item(self):
+        with self.client.session_transaction() as browser_session:
+            browser_session["cart"] = {self.shoe_id: 1}
+
+        self.post(
+            f"/cart/add/{self.shoe_id}",
+            size=self.shoe_size,
+        )
+        cart_page = self.client.get("/cart").get_data(as_text=True)
+
+        self.assertIn("Not selected", cart_page)
+        self.assertIn("US 9", cart_page)
+        self.assertIn("$128.00", cart_page)
+        self.assertIn("$165.00", cart_page)
 
     def test_post_routes_reject_missing_csrf_tokens(self):
         response = self.client.post(f"/cart/add/{self.shoe_id}")
@@ -148,7 +192,7 @@ class StorefrontStateTests(unittest.TestCase):
         self.assertEqual(len(first_sample), 10)
         self.assertEqual(first_sample, second_sample)
 
-        self.post(f"/cart/add/{self.shoe_id}")
+        self.post(f"/cart/add/{self.shoe_id}", size=self.shoe_size)
         self.post("/checkout")
         with self.client.session_transaction() as browser_session:
             self.assertNotIn("trending_sample", browser_session)
@@ -159,7 +203,11 @@ class StorefrontStateTests(unittest.TestCase):
 
     def test_purchase_counts_are_shared_between_browsers(self):
         friend_client = app.test_client()
-        self.post(f"/cart/add/{self.shoe_id}", client=friend_client)
+        self.post(
+            f"/cart/add/{self.shoe_id}",
+            client=friend_client,
+            size=self.shoe_size,
+        )
         self.post("/checkout", client=friend_client)
 
         trending_page = self.client.get("/trending?period=all").get_data(as_text=True)

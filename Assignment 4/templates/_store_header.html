@@ -11,12 +11,25 @@
             <span><small>Your next happy place</small><strong>The virtual closet</strong></span>
         </div>
         <form class="search-bar" id="search-form" role="search">
-            <label class="sr-only" for="category-filter">Filter shoes by style</label>
-            <select id="category-filter" aria-label="Filter by shoe style">
+            <label class="sr-only" for="category-filter">Filter shoes by type</label>
+            <select id="category-filter" aria-label="Filter by shoe type">
                 <option value="all">All shoes</option>
                 <option value="lifestyle">Lifestyle</option>
                 <option value="running">Running</option>
                 <option value="trail">Trail</option>
+                <option value="basketball">Basketball</option>
+                <option value="skateboarding">Skateboarding</option>
+            </select>
+            <label class="sr-only" for="era-filter">Filter shoes by release era</label>
+            <select id="era-filter" aria-label="Filter by release era">
+                <option value="all">All eras</option>
+                <option value="pre-1980">Before 1980</option>
+                <option value="1980s">1980s</option>
+                <option value="1990s">1990s</option>
+                <option value="2000s">2000s</option>
+                <option value="2010s">2010s</option>
+                <option value="2020s">2020s</option>
+                <option value="unknown">Year unknown</option>
             </select>
             <label class="sr-only" for="shoe-search">Search shoes</label>
             <input id="shoe-search" type="search" placeholder="Find your next favorite pair">

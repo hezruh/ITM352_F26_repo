@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+{% from "_image_credit.html" import image_credit %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -79,7 +80,8 @@
                 <article class="product-card"
                          data-name="{{ product.name }}"
                          data-brand="{{ product.brand }}"
-                         data-category="{{ product.category }}">
+                         data-category="{{ product.category }}"
+                         data-release-year="{{ product.release_year if product.release_year else '' }}">
                     <div class="product-image image-{{ product.category }}">
                         <span class="product-badge">
                             {% if market_feed.is_live %}TOP {{ loop.index }}{% else %}PREVIEW{% endif %}
@@ -112,14 +114,37 @@
                             {% endif %}
                         </div>
                         <p class="product-description">{{ product.description }}</p>
+                        {{ image_credit(product) }}
                         <div class="product-buy-row">
                             <strong>{{ "$%.2f"|format(product.price) }}</strong>
-                            <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <input type="hidden" name="return_to" value="index">
-                                <button class="add-button" type="submit"
-                                        aria-label="Add {{ product.name }} to your bag">Add to bag <span aria-hidden="true">+</span></button>
-                            </form>
+                            {% if product.size_options %}
+                            <details class="quick-add">
+                                <summary class="add-button"
+                                         aria-label="Choose a size for {{ product.name }}">
+                                    Add to bag <span aria-hidden="true">+</span>
+                                </summary>
+                                <form class="quick-add-form" method="post"
+                                      action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="return_to" value="index">
+                                    <label for="quick-size-{{ product.id }}">Men's US size</label>
+                                    <select id="quick-size-{{ product.id }}" name="size" required>
+                                        <option value="" selected disabled>Select size</option>
+                                        {% for option in product.size_options %}
+                                        <option value="{{ option.size }}">
+                                            {{ option.size }} — ${{ "%.2f"|format(option.price) }}{% if option.estimated %} (estimated){% endif %}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="button button-dark" type="submit">Add selected size</button>
+                                </form>
+                            </details>
+                            {% else %}
+                            <a class="add-button choose-size-link"
+                               href="{{ url_for('shoe_detail', product_id=product.id) }}">
+                                View sizes <span aria-hidden="true">→</span>
+                            </a>
+                            {% endif %}
                         </div>
                         {% if market_feed.is_live %}
                             <a class="market-listing-link" href="{{ product.product_url }}"

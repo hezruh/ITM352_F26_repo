@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchForm = document.querySelector("#search-form");
     const searchInput = document.querySelector("#shoe-search");
     const categoryFilter = document.querySelector("#category-filter");
+    const eraFilter = document.querySelector("#era-filter");
     const productCards = [...document.querySelectorAll(".product-card")];
     const emptyState = document.querySelector("#empty-state");
     const toast = document.querySelector("#toast");
@@ -22,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function filterProducts() {
         const query = searchInput.value.trim().toLowerCase();
         const category = categoryFilter.value;
+        const era = eraFilter.value;
         let visibleCount = 0;
 
         productCards.forEach((card) => {
@@ -30,7 +32,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 .includes(query);
             const matchesCategory =
                 category === "all" || card.dataset.category === category;
-            const isVisible = matchesQuery && matchesCategory;
+            const releaseYear = Number(card.dataset.releaseYear);
+            const productEra = Number.isFinite(releaseYear) && releaseYear > 0
+                ? releaseYear < 1980
+                    ? "pre-1980"
+                    : `${Math.floor(releaseYear / 10) * 10}s`
+                : "unknown";
+            const matchesEra = era === "all" || productEra === era;
+            const isVisible = matchesQuery && matchesCategory && matchesEra;
 
             card.hidden = !isVisible;
             visibleCount += Number(isVisible);
@@ -61,6 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     searchInput.addEventListener("input", filterProducts);
     categoryFilter.addEventListener("change", filterProducts);
+    eraFilter.addEventListener("change", filterProducts);
 
     document.querySelectorAll("[data-nav-filter]").forEach((link) => {
         link.addEventListener("click", () => {

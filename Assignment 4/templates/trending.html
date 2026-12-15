@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+{% from "_image_credit.html" import image_credit %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -62,13 +63,13 @@
                         <h3><a href="{{ url_for('shoe_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
                     </div>
                     <p class="product-description">{{ product.description }}</p>
+                    {{ image_credit(product) }}
                     <div class="product-buy-row">
                         <strong>{{ "$%.2f"|format(product.price) }}</strong>
-                        <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <input type="hidden" name="return_to" value="trending">
-                            <button class="add-button" type="submit">Add to bag <span aria-hidden="true">+</span></button>
-                        </form>
+                        <a class="add-button choose-size-link"
+                           href="{{ url_for('shoe_detail', product_id=product.id) }}">
+                            Choose size <span aria-hidden="true">→</span>
+                        </a>
                     </div>
                 </div>
             </article>

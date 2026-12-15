@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+{% from "_image_credit.html" import image_credit %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,7 +31,7 @@
         <div class="cart-table-wrap">
             <table class="cart-table">
                 <thead>
-                    <tr><th scope="col">Shoe</th><th scope="col">Qty</th><th scope="col">Each</th><th scope="col">Subtotal</th><th scope="col"><span class="sr-only">Remove</span></th></tr>
+                    <tr><th scope="col">Shoe</th><th scope="col">Size</th><th scope="col">Qty</th><th scope="col">Each</th><th scope="col">Subtotal</th><th scope="col"><span class="sr-only">Remove</span></th></tr>
                 </thead>
                 <tbody>
                     {% for item in items %}
@@ -46,14 +47,17 @@
                                 <img src="{{ item.image_url }}" alt="">
                                 <span><small>{{ item.brand }}</small><strong>{{ item.name }}</strong></span>
                             </a>
+                            {{ image_credit(item) }}
                             {% endif %}
                         </th>
+                        <td>{% if item.size %}US {{ item.size }}{% else %}Not selected{% endif %}</td>
                         <td>{{ item.quantity }}</td>
                         <td>{% if item.unavailable %}—{% else %}${{ "%.2f"|format(item.unit_price_cents / 100) }}{% endif %}</td>
                         <td>{% if item.unavailable %}—{% else %}${{ "%.2f"|format(item.line_total_cents / 100) }}{% endif %}</td>
                         <td>
                             <form method="post" action="{{ url_for('remove_from_cart', product_id=item.id) }}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% if item.size %}<input type="hidden" name="size" value="{{ item.size }}">{% endif %}
                                 <button class="text-button" type="submit">Remove</button>
                             </form>
                         </td>

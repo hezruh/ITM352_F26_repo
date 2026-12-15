@@ -182,10 +182,11 @@ button {
 .search-bar input {
     border: 0;
     color: var(--ink);
+    flex: 1 1 0;
     min-width: 0;
     outline: 0;
     padding: 0 0.9rem;
-    width: 100%;
+    width: auto;
 }
 
 .search-bar input::placeholder {
@@ -729,6 +730,14 @@ button {
     background: #dce8df;
 }
 
+.image-basketball {
+    background: #e9e5d4;
+}
+
+.image-skateboarding {
+    background: #dce8df;
+}
+
 .product-image img {
     height: 100%;
     mix-blend-mode: multiply;
@@ -837,6 +846,18 @@ button {
     margin: 0.4rem 0 0.8rem;
 }
 
+.image-credit {
+    color: var(--muted);
+    font-size: 0.58rem;
+    line-height: 1.4;
+    margin: -0.5rem 0 0.8rem;
+}
+
+.image-credit a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .product-buy-row {
     align-items: center;
     border-top: 1px solid var(--line);
@@ -867,6 +888,64 @@ button {
     color: #d85e49;
     font-size: 0.9rem;
     margin-left: 0.2rem;
+}
+
+.choose-size-link {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.quick-add {
+    margin-left: auto;
+    position: relative;
+}
+
+.quick-add > summary {
+    cursor: pointer;
+    list-style: none;
+    text-align: right;
+}
+
+.quick-add > summary::-webkit-details-marker {
+    display: none;
+}
+
+.quick-add-form {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgb(23 33 31 / 14%);
+    display: grid;
+    gap: 0.55rem;
+    min-width: 190px;
+    padding: 0.8rem;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 5;
+}
+
+.quick-add-form label {
+    color: #66716b;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.quick-add-form select {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font: inherit;
+    padding: 0.45rem;
+}
+
+.quick-add-form .button {
+    font-size: 0.68rem;
+    padding: 0.55rem 0.7rem;
+}
+
+.size-add-button {
+    color: #17211f;
+    font-size: 0.68rem;
 }
 
 .market-listing-link {

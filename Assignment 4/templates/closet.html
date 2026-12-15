@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+{% from "_image_credit.html" import image_credit %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,7 +49,11 @@
                 <div class="product-info">
                     <div class="product-brand">{{ item.brand|upper }}</div>
                     <div class="product-title-row"><h3>{{ item.name }}</h3></div>
-                    <p class="product-description">Pretend purchase · ${{ "%.2f"|format(item.price_cents / 100) }}</p>
+                    <p class="product-description">
+                        {% if item.size %}Men's US size {{ item.size }} · {% endif %}
+                        Pretend purchase · ${{ "%.2f"|format(item.price_cents / 100) }}
+                    </p>
+                    {{ image_credit(item) }}
                     <form method="post" action="{{ url_for('return_from_closet', purchase_id=item.purchase_id) }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="text-button" type="submit">Return to wallet</button>
