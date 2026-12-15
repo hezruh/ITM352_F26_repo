@@ -3,9 +3,12 @@ import re
 import sqlite3
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
-from Assignment4Program import app
+from Assignment4Program import app, check_all_price_alerts
+from price_alerts import PriceAlertError, RetailerListing
 from popular_shoes import preview_feed
 
 
@@ -134,6 +137,171 @@ class StorefrontStateTests(unittest.TestCase):
         )
         with self.client.session_transaction() as browser_session:
             self.assertNotIn("cart", browser_session)
+
+    def test_price_alert_saves_and_is_visible_to_its_browser(self):
+        response = self.post(
+            f"/price-alerts/{self.shoe_id}",
+            email="buyer@example.com",
+            target_price="150.00",
+            retailer_url="https://www.nike.com/t/free-running-shoe",
+        )
+
+        self.assertIn("price alert is saved", response.get_data(as_text=True))
+        self.assertIn("buyer@example.com", response.get_data(as_text=True))
+        self.assertIn("$150.00", response.get_data(as_text=True))
+        with self.client.session_transaction() as browser_session:
+            owner_token = browser_session["price_alert_owner"]
+        friend_page = app.test_client().get(f"/shoes/{self.shoe_id}")
+        self.assertNotIn("buyer@example.com", friend_page.get_data(as_text=True))
+        self.assertTrue(owner_token)
+
+    def test_price_alert_checker_emails_at_exact_target_price(self):
+        self.post(
+            f"/price-alerts/{self.shoe_id}",
+            email="buyer@example.com",
+            target_price="150.00",
+            retailer_url="https://www.nike.com/t/free-running-shoe",
+        )
+        listing = RetailerListing(
+            "Nike Free RN Flyknit Men's Running Shoe",
+            Decimal("150.00"),
+        )
+
+        with (
+            patch(
+                "Assignment4Program.fetch_retailer_listing",
+                return_value=listing,
+            ) as fetch_listing,
+            patch("Assignment4Program.send_price_alert_email") as send_email,
+            app.app_context(),
+        ):
+            result = check_all_price_alerts()
+
+        self.assertEqual(result, {"checked": 1, "sent": 1, "failed": 0})
+        fetch_listing.assert_called_once()
+        send_email.assert_called_once_with(
+            "buyer@example.com",
+            "Nike Free RN Flyknit",
+            Decimal("150.00"),
+            Decimal("150"),
+            "https://www.nike.com/t/free-running-shoe",
+        )
+        connection = sqlite3.connect(app.config["DATABASE_PATH"])
+        row = connection.execute(
+            "SELECT active, last_price_cents, notified_at "
+            "FROM price_alerts"
+        ).fetchone()
+        connection.close()
+        self.assertEqual(row[0], 0)
+        self.assertEqual(row[1], 15000)
+        self.assertTrue(row[2])
+
+    def test_price_alert_checker_keeps_alert_active_above_target(self):
+        self.post(
+            f"/price-alerts/{self.shoe_id}",
+            email="buyer@example.com",
+            target_price="150.00",
+            retailer_url="https://www.nike.com/t/free-running-shoe",
+        )
+        listing = RetailerListing(
+            "Nike Free RN Flyknit Men's Running Shoe",
+            Decimal("175.00"),
+        )
+
+        with (
+            patch(
+                "Assignment4Program.fetch_retailer_listing",
+                return_value=listing,
+            ),
+            patch("Assignment4Program.send_price_alert_email") as send_email,
+            app.app_context(),
+        ):
+            result = check_all_price_alerts()
+
+        send_email.assert_not_called()
+        self.assertEqual(result, {"checked": 1, "sent": 0, "failed": 0})
+        connection = sqlite3.connect(app.config["DATABASE_PATH"])
+        row = connection.execute(
+            "SELECT active, last_price_cents, notified_at "
+            "FROM price_alerts"
+        ).fetchone()
+        connection.close()
+        self.assertEqual(row, (1, 17500, None))
+
+    def test_price_alert_checker_retries_after_email_delivery_error(self):
+        self.post(
+            f"/price-alerts/{self.shoe_id}",
+            email="buyer@example.com",
+            target_price="150.00",
+            retailer_url="https://www.nike.com/t/free-running-shoe",
+        )
+        listing = RetailerListing(
+            "Nike Free RN Flyknit Men's Running Shoe",
+            Decimal("140.00"),
+        )
+
+        with (
+            patch(
+                "Assignment4Program.fetch_retailer_listing",
+                return_value=listing,
+            ),
+            patch(
+                "Assignment4Program.send_price_alert_email",
+                side_effect=PriceAlertError("Delivery is not configured."),
+            ),
+            app.app_context(),
+        ):
+            result = check_all_price_alerts()
+
+        self.assertEqual(result, {"checked": 1, "sent": 0, "failed": 1})
+        connection = sqlite3.connect(app.config["DATABASE_PATH"])
+        row = connection.execute(
+            "SELECT active, last_price_cents, last_error, notified_at "
+            "FROM price_alerts"
+        ).fetchone()
+        connection.close()
+        self.assertEqual(row, (1, 14000, "Delivery is not configured.", None))
+
+    def test_price_alert_rejects_bad_email_price_and_retailer_url(self):
+        invalid_forms = [
+            {
+                "email": "not-an-email",
+                "target_price": "150",
+                "retailer_url": "https://www.nike.com/t/free-running-shoe",
+            },
+            {
+                "email": "buyer@example.com",
+                "target_price": "0",
+                "retailer_url": "https://www.nike.com/t/free-running-shoe",
+            },
+            {
+                "email": "buyer@example.com",
+                "target_price": "0.001",
+                "retailer_url": "https://www.nike.com/t/free-running-shoe",
+            },
+            {
+                "email": "buyer@example.com",
+                "target_price": "150",
+                "retailer_url": "https://example.com/shoe",
+            },
+        ]
+
+        for form in invalid_forms:
+            with self.subTest(form=form):
+                response = self.post(
+                    f"/price-alerts/{self.shoe_id}",
+                    **form,
+                )
+                self.assertIn(
+                    "flash-error",
+                    response.get_data(as_text=True),
+                )
+        connection = sqlite3.connect(app.config["DATABASE_PATH"])
+        count = connection.execute(
+            "SELECT COUNT(*) FROM price_alerts"
+        ).fetchone()[0]
+        connection.close()
+        self.assertEqual(count, 0)
 
     def test_sized_add_preserves_a_legacy_cart_item(self):
         with self.client.session_transaction() as browser_session:

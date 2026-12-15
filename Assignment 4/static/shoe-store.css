@@ -1139,6 +1139,68 @@ button {
     font-weight: 500;
 }
 
+.price-alert-section {
+    border-top: 1px solid var(--line);
+    margin-top: 1.8rem;
+    padding-top: 1.4rem;
+}
+
+.price-alert-section h2,
+.price-alert-list h3 {
+    font-family: var(--heading);
+    margin: 0 0 0.65rem;
+}
+
+.price-alert-form {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    max-width: 430px;
+}
+
+.price-alert-form label {
+    color: #66716b;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.price-alert-form input {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-width: 0;
+    padding: 0.7rem 0.75rem;
+}
+
+.price-alert-form .button {
+    justify-self: start;
+    margin-top: 0.3rem;
+}
+
+.price-alert-list {
+    margin-top: 1.5rem;
+}
+
+.price-alert-item {
+    border-top: 1px solid var(--line);
+    padding: 0.85rem 0;
+}
+
+.price-alert-item p {
+    font-size: 0.76rem;
+    margin: 0.25rem 0;
+}
+
+.price-alert-item > a {
+    color: #66716b;
+    font-size: 0.7rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.price-alert-item .text-button {
+    margin-top: 0.35rem;
+}
+
 .shoe-detail-listing {
     margin-top: 1rem;
 }

@@ -80,6 +80,53 @@ shoe. Shoe detail tables provide a size-specific add button for each size with
 an available price. The cart and virtual closet retain the selected size and
 charge the selected size's quote.
 
+## Buy It IRL price alerts
+
+The shoe detail page lets a visitor save an email address, target price in USD,
+and official retailer product URL. Alerts are tied to the visitor's signed
+browser session, limited to 25 active alerts per session and 50 across the
+database, and stored in the configured SQLite database. Removing an alert
+deletes its stored email and URL.
+Once the official retailer's product data exposes a matching, available USD
+offer at or below the target, the app sends one email with the retailer link;
+the user must complete the actual purchase on the retailer's site.
+
+The checker fetches HTTPS pages only from approved retailer domains and follows
+redirects only when they remain on the allowlist. It reads a matching
+`Product`/`Offer` JSON-LD entry with an available USD price; it does not guess
+from screenshot prices or scrape arbitrary page text. Pages that block automated
+access, omit structured USD pricing, or do not identify the selected shoe
+remain unverified and are retried on the next check. Add comma-separated
+hostnames to `PRICE_ALERT_ALLOWED_DOMAINS` to extend the built-in official
+retailer allowlist (Adidas, ASICS, Converse, Dick's Sporting Goods, Finish
+Line, Foot Locker, HOKA, JD Sports, New Balance, Nike, PUMA, Reebok, Saucony,
+Under Armour, Vans, and Zappos); do not include URL schemes or paths.
+
+Configure outbound email through environment variables (never commit SMTP
+credentials):
+
+- `SMTP_HOST` — SMTP server hostname.
+- `SMTP_PORT` — STARTTLS port; defaults to `587`.
+- `SMTP_FROM` — sender address; defaults to `SMTP_USERNAME`.
+- `SMTP_USERNAME` and `SMTP_PASSWORD` — both set for authenticated SMTP, or
+  both omitted when the server permits unauthenticated relay.
+
+The detail page shows when SMTP is not configured. Start the regular polling
+worker in a separate process alongside Flask:
+
+```sh
+cd "Assignment 4"
+flask --app Assignment4Program run-price-alert-worker
+```
+
+The worker checks immediately and then every 15 minutes. Set
+`PRICE_ALERT_CHECK_INTERVAL_SECONDS` to another interval of at least 60 seconds
+if needed. A one-time check can be run with
+`flask --app Assignment4Program check-price-alerts`. The web app and worker must
+share the same `STORE_DATABASE_PATH`; configure a stable `FLASK_SECRET_KEY` so
+the browser session can continue to manage its alerts. Run only one worker per
+database to avoid duplicate retailer requests or emails.
+
 ## Simulator features
 
 - Each browser starts with a **$2,500 pretend wallet**. Cart contents, wishlist,

@@ -7,8 +7,9 @@ import os
 import random
 import secrets
 import sqlite3
+import time
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import quote
 
@@ -31,10 +32,20 @@ from popular_shoes import (
     load_market_feed,
     preview_feed,
 )
+from price_alerts import (
+    PriceAlertError,
+    email_delivery_is_configured,
+    fetch_retailer_listing,
+    send_price_alert_email,
+    validate_email_address,
+    validate_official_retailer_url,
+)
 
 ASSIGNMENT_DIR = Path(__file__).resolve().parent
 DEFAULT_BUDGET_CENTS = 250_000
 TRENDING_LIMIT = 10
+MAX_ACTIVE_PRICE_ALERTS = 25
+MAX_ACTIVE_PRICE_ALERTS_GLOBAL = 50
 LEGACY_CART_SIZE_KEY = "__unselected__"
 TRENDING_PERIODS = {
     "24h": ("Past 24 hours", timedelta(hours=24)),
@@ -82,6 +93,27 @@ def _get_db():
                 product_ids TEXT NOT NULL,
                 created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS price_alerts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                owner_token TEXT NOT NULL,
+                product_id TEXT NOT NULL,
+                product_name TEXT NOT NULL,
+                brand TEXT NOT NULL,
+                recipient_email TEXT NOT NULL,
+                retailer_url TEXT NOT NULL,
+                target_price_cents INTEGER NOT NULL
+                    CHECK (target_price_cents > 0),
+                active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+                created_at TEXT NOT NULL,
+                last_checked_at TEXT,
+                last_price_cents INTEGER,
+                last_error TEXT,
+                notified_at TEXT
+            );
+            CREATE INDEX IF NOT EXISTS price_alerts_owner_product
+                ON price_alerts (owner_token, product_id, active);
+            CREATE INDEX IF NOT EXISTS price_alerts_active
+                ON price_alerts (active, id);
             """
         )
         g.db = database
@@ -185,6 +217,29 @@ def _to_cents(price):
             Decimal("1"), rounding=ROUND_HALF_UP
         )
     )
+
+
+def _price_alert_owner(create=False):
+    owner_token = session.get("price_alert_owner")
+    if (not isinstance(owner_token, str) or not owner_token) and create:
+        owner_token = secrets.token_urlsafe(32)
+        session["price_alert_owner"] = owner_token
+    return owner_token if isinstance(owner_token, str) and owner_token else None
+
+
+def _target_price_cents(value):
+    try:
+        price = Decimal(value)
+    except (InvalidOperation, TypeError) as error:
+        raise PriceAlertError("Enter a valid target price.") from error
+    if not price.is_finite() or price <= 0 or price > Decimal("100000"):
+        raise PriceAlertError(
+            "The target price must be greater than $0 and at most $100,000."
+        )
+    target_cents = _to_cents(price)
+    if target_cents < 1:
+        raise PriceAlertError("The target price must be at least one cent.")
+    return target_cents
 
 
 def _form_return_target(product_id=None):
@@ -427,13 +482,213 @@ def shoe_detail(product_id):
         }
         for size in MEN_SIZE_KEYS
     ]
+    owner_token = _price_alert_owner()
+    alerts = []
+    if owner_token:
+        alerts = _get_db().execute(
+            """
+            SELECT id, recipient_email, retailer_url, target_price_cents,
+                   active, created_at, last_checked_at, last_price_cents,
+                   last_error, notified_at
+            FROM price_alerts
+            WHERE owner_token = ? AND product_id = ?
+            ORDER BY created_at DESC
+            """,
+            (owner_token, product_id),
+        ).fetchall()
     return render_template(
         "shoe_detail.html",
         market_feed=market_feed,
         product=product,
         shoe_bio=generate_shoe_bio(product),
         size_quotes=size_quotes,
+        price_alerts=alerts,
+        email_delivery_configured=email_delivery_is_configured(),
     )
+
+
+@app.post("/price-alerts/<product_id>")
+def create_price_alert(product_id):
+    _require_csrf_token()
+    product = _catalog(_market_feed_or_preview()).get(product_id)
+    if product is None:
+        abort(404)
+
+    try:
+        email = validate_email_address(request.form.get("email", ""))
+        retailer_url = validate_official_retailer_url(
+            request.form.get("retailer_url", "")
+        )
+        target_price_cents = _target_price_cents(
+            request.form.get("target_price", "")
+        )
+    except PriceAlertError as error:
+        flash(str(error), "error")
+        return redirect(url_for("shoe_detail", product_id=product_id))
+
+    database = _get_db()
+    owner_token = _price_alert_owner(create=True)
+    active_count = database.execute(
+        "SELECT COUNT(*) FROM price_alerts WHERE owner_token = ? AND active = 1",
+        (owner_token,),
+    ).fetchone()[0]
+    if active_count >= MAX_ACTIVE_PRICE_ALERTS:
+        flash(
+            f"You can have up to {MAX_ACTIVE_PRICE_ALERTS} active price alerts.",
+            "error",
+        )
+        return redirect(url_for("shoe_detail", product_id=product_id))
+    global_active_count = database.execute(
+        "SELECT COUNT(*) FROM price_alerts WHERE active = 1"
+    ).fetchone()[0]
+    if global_active_count >= MAX_ACTIVE_PRICE_ALERTS_GLOBAL:
+        flash("The price-alert service is at capacity. Please try again later.", "error")
+        return redirect(url_for("shoe_detail", product_id=product_id))
+
+    duplicate = database.execute(
+        """
+        SELECT 1 FROM price_alerts
+        WHERE owner_token = ? AND product_id = ? AND retailer_url = ?
+          AND target_price_cents = ? AND active = 1
+        """,
+        (owner_token, product_id, retailer_url, target_price_cents),
+    ).fetchone()
+    if duplicate:
+        flash("That price alert is already active.", "error")
+        return redirect(url_for("shoe_detail", product_id=product_id))
+
+    with database:
+        database.execute(
+            """
+            INSERT INTO price_alerts (
+                owner_token, product_id, product_name, brand, recipient_email,
+                retailer_url, target_price_cents, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                owner_token,
+                product_id,
+                product["name"],
+                product["brand"],
+                email,
+                retailer_url,
+                target_price_cents,
+                datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            ),
+        )
+    flash(
+        "Your price alert is saved. It will be checked while the separate "
+        "price-alert worker is running.",
+        "success",
+    )
+    return redirect(url_for("shoe_detail", product_id=product_id))
+
+
+@app.post("/price-alerts/<product_id>/<int:alert_id>/remove")
+def remove_price_alert(product_id, alert_id):
+    _require_csrf_token()
+    owner_token = _price_alert_owner()
+    if owner_token:
+        database = _get_db()
+        with database:
+            result = database.execute(
+                """
+                DELETE FROM price_alerts
+                WHERE id = ? AND owner_token = ? AND product_id = ?
+                """,
+                (alert_id, owner_token, product_id),
+            )
+        if result.rowcount:
+            flash("The price alert was removed.", "success")
+    return redirect(url_for("shoe_detail", product_id=product_id))
+
+
+def check_all_price_alerts():
+    database = _get_db()
+    alerts = database.execute(
+        """
+        SELECT id, product_name, brand, recipient_email, retailer_url,
+               target_price_cents
+        FROM price_alerts
+        WHERE active = 1
+        ORDER BY id
+        """
+    ).fetchall()
+    results = {"checked": 0, "sent": 0, "failed": 0}
+
+    for alert in alerts:
+        results["checked"] += 1
+        checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        current_price_cents = None
+        try:
+            listing = fetch_retailer_listing(
+                alert["retailer_url"],
+                alert["product_name"],
+                alert["brand"],
+            )
+            current_price_cents = _to_cents(listing.price)
+            target_price = Decimal(alert["target_price_cents"]) / 100
+            if listing.price <= target_price:
+                send_price_alert_email(
+                    alert["recipient_email"],
+                    alert["product_name"],
+                    listing.price,
+                    target_price,
+                    alert["retailer_url"],
+                )
+                with database:
+                    database.execute(
+                        """
+                        UPDATE price_alerts
+                        SET active = 0, last_checked_at = ?,
+                            last_price_cents = ?, last_error = NULL,
+                            notified_at = ?
+                        WHERE id = ? AND active = 1
+                        """,
+                        (
+                            checked_at,
+                            current_price_cents,
+                            checked_at,
+                            alert["id"],
+                        ),
+                    )
+                results["sent"] += 1
+            else:
+                with database:
+                    database.execute(
+                        """
+                        UPDATE price_alerts
+                        SET last_checked_at = ?, last_price_cents = ?,
+                            last_error = NULL
+                        WHERE id = ? AND active = 1
+                        """,
+                        (checked_at, current_price_cents, alert["id"]),
+                    )
+        except PriceAlertError as error:
+            with database:
+                database.execute(
+                    """
+                    UPDATE price_alerts
+                    SET last_checked_at = ?,
+                        last_price_cents = COALESCE(?, last_price_cents),
+                        last_error = ?
+                    WHERE id = ? AND active = 1
+                    """,
+                    (
+                        checked_at,
+                        current_price_cents,
+                        str(error),
+                        alert["id"],
+                    ),
+                )
+            app.logger.warning(
+                "Price alert %s could not be completed: %s",
+                alert["id"],
+                error,
+            )
+            results["failed"] += 1
+
+    return results
 
 
 @app.post("/cart/add/<product_id>")
@@ -758,6 +1013,46 @@ def trending():
         period_options=TRENDING_PERIODS,
         products=_trending_products(market_feed, period),
     )
+
+
+@app.cli.command("check-price-alerts")
+def check_price_alerts_command():
+    """Check all active Buy It IRL alerts once."""
+    results = check_all_price_alerts()
+    print(
+        "Price alerts checked: "
+        f"{results['checked']}; emails sent: {results['sent']}; "
+        f"checks/deliveries failed: {results['failed']}."
+    )
+
+
+@app.cli.command("run-price-alert-worker")
+def run_price_alert_worker_command():
+    """Continuously check active price alerts at a configurable interval."""
+    try:
+        interval = int(
+            os.environ.get("PRICE_ALERT_CHECK_INTERVAL_SECONDS", "900")
+        )
+    except ValueError as error:
+        raise RuntimeError(
+            "PRICE_ALERT_CHECK_INTERVAL_SECONDS must be an integer."
+        ) from error
+    if interval < 60:
+        raise RuntimeError(
+            "PRICE_ALERT_CHECK_INTERVAL_SECONDS must be at least 60."
+        )
+
+    app.logger.info("Starting price-alert worker; interval=%s seconds.", interval)
+    while True:
+        with app.app_context():
+            results = check_all_price_alerts()
+        app.logger.info(
+            "Price alerts checked=%s, emails sent=%s, failed=%s.",
+            results["checked"],
+            results["sent"],
+            results["failed"],
+        )
+        time.sleep(interval)
 
 
 def main():

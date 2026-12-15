@@ -115,6 +115,80 @@
                     </table>
                 </section>
 
+                <section class="price-alert-section" aria-labelledby="price-alert-title">
+                    <h2 id="price-alert-title">Buy It IRL price alert</h2>
+                    <p class="market-size-note">
+                        Get an email when this shoe is listed at or below your target
+                        on an approved official retailer's site. The checker reads
+                        available USD prices from product structured data; preview
+                        screenshot prices are not used for alerts.
+                    </p>
+                    <p class="form-note">
+                        Your email and retailer URL are stored until you remove
+                        this alert. Only this browser session can manage it.
+                    </p>
+                    <p class="form-note">
+                        Price checks run only while the separate price-alert
+                        worker is running; see the Buy It IRL instructions in
+                        MARKET_FEED.md.
+                    </p>
+                    {% if not email_delivery_configured %}
+                    <p class="form-note">
+                        Alerts can be saved now, but email delivery needs SMTP
+                        configuration and the price-alert worker running.
+                    </p>
+                    {% endif %}
+                    <form class="price-alert-form" method="post"
+                          action="{{ url_for('create_price_alert', product_id=product.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label for="price-alert-email">Email address</label>
+                        <input id="price-alert-email" type="email" name="email"
+                               maxlength="254" autocomplete="email" required>
+                        <label for="price-alert-retailer-url">Official retailer product URL</label>
+                        <input id="price-alert-retailer-url" type="url" name="retailer_url"
+                               placeholder="https://www.nike.com/..." required>
+                        <label for="price-alert-target">Target price (USD)</label>
+                        <input id="price-alert-target" type="number" name="target_price"
+                               min="0.01" max="100000" step="0.01" required>
+                        <button class="button button-dark" type="submit">Set price alert</button>
+                    </form>
+
+                    {% if price_alerts %}
+                    <div class="price-alert-list">
+                        <h3>Your alerts for this shoe</h3>
+                        {% for alert in price_alerts %}
+                        <article class="price-alert-item">
+                            <p>
+                                <strong>${{ "%.2f"|format(alert.target_price_cents / 100) }}</strong>
+                                or less · {{ alert.recipient_email }}
+                            </p>
+                            <a href="{{ alert.retailer_url }}" target="_blank"
+                               rel="noopener noreferrer">Official retailer listing ↗</a>
+                            {% if alert.notified_at %}
+                            <p class="form-note">Alert email sent {{ alert.notified_at }}.</p>
+                            {% elif alert.last_error %}
+                            <p class="form-note">The last check failed; the worker will retry.</p>
+                            {% elif alert.last_checked_at %}
+                            <p class="form-note">
+                                Last checked {{ alert.last_checked_at }}.
+                                {% if alert.last_price_cents %}
+                                Last price ${{ "%.2f"|format(alert.last_price_cents / 100) }}.
+                                {% endif %}
+                            </p>
+                            {% else %}
+                            <p class="form-note">Waiting for the next price check.</p>
+                            {% endif %}
+                            <form method="post"
+                                  action="{{ url_for('remove_price_alert', product_id=product.id, alert_id=alert.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="text-button" type="submit">Remove alert</button>
+                            </form>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </section>
+
                 {% if market_feed.is_live %}
                     <a class="market-listing-link shoe-detail-listing"
                        href="{{ product.product_url }}"
