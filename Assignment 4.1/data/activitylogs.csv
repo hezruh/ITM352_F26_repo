@@ -1,0 +1,211 @@
+timestamp,user_id,event_type,shoe_id,details
+2026-12-01T22:08:23,F6itB2K1a6s,search,,
+2026-12-01T22:08:59,F6itB2K1a6s,search,,
+2026-12-01T22:09:04,F6itB2K1a6s,view,preview-air-force-1-black-white,Nike Air Force 1 - Black/White
+2026-12-01T22:09:06,F6itB2K1a6s,search,,
+2026-12-01T22:17:14,8TBgHsy9dck,search,,
+2026-12-01T22:17:14,8TBgHsy9dck,search,,
+2026-12-01T22:17:14,8TBgHsy9dck,search,,
+2026-12-01T22:18:01,lrffFcrPQI0,search,,
+2026-12-01T22:18:01,lrffFcrPQI0,add_to_cart,preview-nike-free-rn-flyknit,Nike Free RN Flyknit
+2026-12-01T22:18:01,lrffFcrPQI0,search,,
+2026-12-01T22:18:01,lrffFcrPQI0,purchase,preview-nike-free-rn-flyknit,"Nike Free RN Flyknit (qty: 1, total: $128.00)"
+2026-12-01T22:20:12,CXMfU01_NVk,search,,
+2026-12-01T22:20:20,CXMfU01_NVk,view,preview-nike-free-rn-flyknit,Nike Free RN Flyknit
+2026-12-01T22:20:21,CXMfU01_NVk,add_to_cart,preview-nike-free-rn-flyknit,Nike Free RN Flyknit
+2026-12-01T22:20:21,CXMfU01_NVk,view,preview-nike-free-rn-flyknit,Nike Free RN Flyknit
+2026-12-01T22:20:43,CXMfU01_NVk,add_to_cart,preview-nike-free-rn-flyknit,Nike Free RN Flyknit
+2026-12-01T22:20:43,CXMfU01_NVk,view,preview-nike-free-rn-flyknit,Nike Free RN Flyknit
+2026-12-01T22:20:46,CXMfU01_NVk,purchase,preview-nike-free-rn-flyknit,"Nike Free RN Flyknit (qty: 2, total: $256.00)"
+2026-12-01T22:22:02,CNV5GHetTvo,view,sample-runner,Sample Runner
+2026-12-01T22:22:02,z65M4Sox7sE,search,,
+2026-12-01T22:22:02,uBJCaDsUW8E,search,,
+2026-12-01T22:22:02,aU8ELgrK868,view,preview-nike-free-rn-flyknit,Nike Free RN Flyknit
+2026-12-01T22:22:29,fZMP4oRy9uw,search,,
+2026-12-12T18:23:15,u7PNGJr_Z7Y,search,,
+2026-12-12T18:23:34,u7PNGJr_Z7Y,view,preview-air-jordan-1-high,Air Jordan 1 High
+2026-12-12T18:23:40,u7PNGJr_Z7Y,add_to_cart,preview-air-jordan-1-high,Air Jordan 1 High
+2026-12-12T18:23:40,u7PNGJr_Z7Y,view,preview-air-jordan-1-high,Air Jordan 1 High
+2026-12-14T18:32:03,qyv9GZAo_TyULWs7K4VEbA,view,,home
+2026-12-14T18:32:24,qyv9GZAo_TyULWs7K4VEbA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:32:27,qyv9GZAo_TyULWs7K4VEbA,add_to_cart,preview-nike-free-rn-flyknit,size=6.5; quantity=1
+2026-12-14T18:32:27,qyv9GZAo_TyULWs7K4VEbA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:32:40,qyv9GZAo_TyULWs7K4VEbA,add_to_cart,preview-nike-free-rn-flyknit,size=5.5; quantity=1
+2026-12-14T18:32:40,qyv9GZAo_TyULWs7K4VEbA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:32:47,qyv9GZAo_TyULWs7K4VEbA,view,,cart
+2026-12-14T18:32:50,qyv9GZAo_TyULWs7K4VEbA,purchase,preview-nike-free-rn-flyknit,size=5.5; quantity=1
+2026-12-14T18:32:50,qyv9GZAo_TyULWs7K4VEbA,purchase,preview-nike-free-rn-flyknit,size=6.5; quantity=1
+2026-12-14T18:32:50,qyv9GZAo_TyULWs7K4VEbA,view,,closet
+2026-12-14T18:32:54,qyv9GZAo_TyULWs7K4VEbA,view,,closet
+2026-12-14T18:32:56,qyv9GZAo_TyULWs7K4VEbA,view,,home
+2026-12-14T18:33:03,qyv9GZAo_TyULWs7K4VEbA,view,,home
+2026-12-14T18:33:06,qyv9GZAo_TyULWs7K4VEbA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:33:09,qyv9GZAo_TyULWs7K4VEbA,add_to_cart,preview-nike-free-rn-flyknit,size=12; quantity=1
+2026-12-14T18:33:09,qyv9GZAo_TyULWs7K4VEbA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:36:05,tsWpP4E-8JCUmxvi1CnbkQ,view,,home
+2026-12-14T18:38:39,qyv9GZAo_TyULWs7K4VEbA,view,,home
+2026-12-14T18:38:41,qyv9GZAo_TyULWs7K4VEbA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:38:53,qyv9GZAo_TyULWs7K4VEbA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:39:18,tsWpP4E-8JCUmxvi1CnbkQ,view,,trending period=30d
+2026-12-14T18:44:49,tsWpP4E-8JCUmxvi1CnbkQ,view,,home
+2026-12-14T18:49:34,tsWpP4E-8JCUmxvi1CnbkQ,search,,query=; category=lifestyle; era=all
+2026-12-14T18:49:35,tsWpP4E-8JCUmxvi1CnbkQ,view,,trending period=30d
+2026-12-14T18:49:37,tsWpP4E-8JCUmxvi1CnbkQ,view,,closet
+2026-12-14T18:49:39,tsWpP4E-8JCUmxvi1CnbkQ,view,,home
+2026-12-14T18:49:41,tsWpP4E-8JCUmxvi1CnbkQ,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:49:43,tsWpP4E-8JCUmxvi1CnbkQ,add_to_cart,preview-nike-free-rn-flyknit,size=11.5; quantity=1
+2026-12-14T18:49:43,tsWpP4E-8JCUmxvi1CnbkQ,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T18:49:47,tsWpP4E-8JCUmxvi1CnbkQ,view,,cart
+2026-12-14T18:49:48,tsWpP4E-8JCUmxvi1CnbkQ,purchase,preview-nike-free-rn-flyknit,size=11.5; quantity=1
+2026-12-14T18:49:48,tsWpP4E-8JCUmxvi1CnbkQ,view,,closet
+2026-12-14T18:49:49,tsWpP4E-8JCUmxvi1CnbkQ,view,,trending period=30d
+2026-12-14T18:49:52,tsWpP4E-8JCUmxvi1CnbkQ,view,,closet
+2026-12-14T18:49:53,tsWpP4E-8JCUmxvi1CnbkQ,view,,wishlist
+2026-12-14T18:49:54,tsWpP4E-8JCUmxvi1CnbkQ,view,,closet
+2026-12-14T18:49:54,tsWpP4E-8JCUmxvi1CnbkQ,view,,trending period=30d
+2026-12-14T19:03:59,yw3CC2tsytRMf-LJ_Tfopw,view,,home
+2026-12-14T19:26:17,1lZzv2gdQp9i_rMKYF_apA,view,,home
+2026-12-14T19:27:36,sWHZyi8CS98wnH5hoXkipQ,view,,home
+2026-12-14T19:28:00,i3CJ_acQdTpRrPXemYpQ2A,view,,home
+2026-12-14T19:28:42,4gsbd9jASGVZiPT26mBRgw,view,,home
+2026-12-14T19:30:51,IoYltLNeN5Mpwygtq0nzVg,view,,home
+2026-12-14T19:30:59,IoYltLNeN5Mpwygtq0nzVg,view,,home
+2026-12-14T19:31:01,IoYltLNeN5Mpwygtq0nzVg,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T19:31:03,IoYltLNeN5Mpwygtq0nzVg,add_to_cart,preview-air-jordan-1-high,size=8.5; quantity=1
+2026-12-14T19:31:03,IoYltLNeN5Mpwygtq0nzVg,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T19:31:06,IoYltLNeN5Mpwygtq0nzVg,add_to_cart,preview-air-jordan-1-high,size=8; quantity=1
+2026-12-14T19:31:06,IoYltLNeN5Mpwygtq0nzVg,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T19:31:10,IoYltLNeN5Mpwygtq0nzVg,view,,cart
+2026-12-14T19:31:11,IoYltLNeN5Mpwygtq0nzVg,purchase,preview-air-jordan-1-high,size=8; quantity=1
+2026-12-14T19:31:11,IoYltLNeN5Mpwygtq0nzVg,purchase,preview-air-jordan-1-high,size=8.5; quantity=1
+2026-12-14T19:31:11,IoYltLNeN5Mpwygtq0nzVg,view,,closet
+2026-12-14T19:33:16,IoYltLNeN5Mpwygtq0nzVg,view,,home
+2026-12-14T19:34:03,Vdbjm-2Rm7mkL2-4jkE5ww,view,,home
+2026-12-14T19:36:32,Vdbjm-2Rm7mkL2-4jkE5ww,view,,home
+2026-12-14T19:36:34,Vdbjm-2Rm7mkL2-4jkE5ww,view,preview-adidas-superstar-white,shoe detail
+2026-12-14T19:36:37,Vdbjm-2Rm7mkL2-4jkE5ww,add_to_cart,preview-adidas-superstar-white,size=11; quantity=1
+2026-12-14T19:36:37,Vdbjm-2Rm7mkL2-4jkE5ww,view,preview-adidas-superstar-white,shoe detail
+2026-12-14T19:36:40,Vdbjm-2Rm7mkL2-4jkE5ww,view,,home
+2026-12-14T19:36:42,Vdbjm-2Rm7mkL2-4jkE5ww,view,preview-nike-blue-white-sneakers,shoe detail
+2026-12-14T19:36:44,Vdbjm-2Rm7mkL2-4jkE5ww,add_to_cart,preview-nike-blue-white-sneakers,size=10; quantity=1
+2026-12-14T19:36:44,Vdbjm-2Rm7mkL2-4jkE5ww,view,preview-nike-blue-white-sneakers,shoe detail
+2026-12-14T19:36:46,Vdbjm-2Rm7mkL2-4jkE5ww,view,,trending period=30d
+2026-12-14T19:36:47,Vdbjm-2Rm7mkL2-4jkE5ww,view,preview-asics-gel-1130,shoe detail
+2026-12-14T19:36:51,Vdbjm-2Rm7mkL2-4jkE5ww,add_to_cart,preview-asics-gel-1130,size=10.5; quantity=1
+2026-12-14T19:36:51,Vdbjm-2Rm7mkL2-4jkE5ww,view,preview-asics-gel-1130,shoe detail
+2026-12-14T19:36:53,Vdbjm-2Rm7mkL2-4jkE5ww,view,,cart
+2026-12-14T19:36:54,Vdbjm-2Rm7mkL2-4jkE5ww,purchase,preview-adidas-superstar-white,size=11; quantity=1
+2026-12-14T19:36:54,Vdbjm-2Rm7mkL2-4jkE5ww,purchase,preview-asics-gel-1130,size=10.5; quantity=1
+2026-12-14T19:36:54,Vdbjm-2Rm7mkL2-4jkE5ww,purchase,preview-nike-blue-white-sneakers,size=10; quantity=1
+2026-12-14T19:36:54,Vdbjm-2Rm7mkL2-4jkE5ww,view,,closet
+2026-12-14T19:37:05,Vdbjm-2Rm7mkL2-4jkE5ww,view,,closet
+2026-12-14T19:37:07,Vdbjm-2Rm7mkL2-4jkE5ww,return,preview-asics-gel-1130,size=10.5
+2026-12-14T19:37:07,Vdbjm-2Rm7mkL2-4jkE5ww,view,,closet
+2026-12-14T19:47:15,2b3WHjXyO1Sw_DK1F4W69w,view,,home
+2026-12-14T19:47:54,2b3WHjXyO1Sw_DK1F4W69w,view,preview-puma-white-red-sneakers,shoe detail
+2026-12-14T19:49:25,2b3WHjXyO1Sw_DK1F4W69w,view,,trending period=30d
+2026-12-14T19:50:19,2b3WHjXyO1Sw_DK1F4W69w,view,,home
+2026-12-14T19:50:24,2b3WHjXyO1Sw_DK1F4W69w,view,preview-vans-old-skool-black-white,shoe detail
+2026-12-14T19:50:26,2b3WHjXyO1Sw_DK1F4W69w,add_to_cart,preview-vans-old-skool-black-white,size=8; quantity=1
+2026-12-14T19:50:26,2b3WHjXyO1Sw_DK1F4W69w,view,preview-vans-old-skool-black-white,shoe detail
+2026-12-14T19:50:28,2b3WHjXyO1Sw_DK1F4W69w,view,,cart
+2026-12-14T19:50:29,2b3WHjXyO1Sw_DK1F4W69w,purchase,preview-vans-old-skool-black-white,size=8; quantity=1
+2026-12-14T19:50:29,2b3WHjXyO1Sw_DK1F4W69w,view,,closet
+2026-12-14T19:52:21,2b3WHjXyO1Sw_DK1F4W69w,view,,wishlist
+2026-12-14T19:52:23,2b3WHjXyO1Sw_DK1F4W69w,view,,closet
+2026-12-14T19:52:24,2b3WHjXyO1Sw_DK1F4W69w,view,,trending period=30d
+2026-12-14T20:06:50,e2zlkt3wAizIgaCaKRgZAg,view,,home
+2026-12-14T20:06:52,e2zlkt3wAizIgaCaKRgZAg,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T20:06:53,e2zlkt3wAizIgaCaKRgZAg,add_to_cart,preview-nike-free-rn-flyknit,size=9; quantity=1
+2026-12-14T20:06:53,e2zlkt3wAizIgaCaKRgZAg,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T20:06:54,e2zlkt3wAizIgaCaKRgZAg,view,,cart
+2026-12-14T20:06:55,e2zlkt3wAizIgaCaKRgZAg,purchase,preview-nike-free-rn-flyknit,size=9; quantity=1
+2026-12-14T20:06:55,e2zlkt3wAizIgaCaKRgZAg,view,,closet
+2026-12-14T20:13:50,A6Nxm8RtYGFkifXWowLWaA,view,,home
+2026-12-14T20:13:54,A6Nxm8RtYGFkifXWowLWaA,search,,query=; category=lifestyle; era=all
+2026-12-14T20:13:55,A6Nxm8RtYGFkifXWowLWaA,view,,wishlist
+2026-12-14T20:13:59,A6Nxm8RtYGFkifXWowLWaA,view,,home
+2026-12-14T20:14:00,A6Nxm8RtYGFkifXWowLWaA,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T20:14:01,A6Nxm8RtYGFkifXWowLWaA,add_to_cart,preview-air-jordan-1-high,size=9.5; quantity=1
+2026-12-14T20:14:01,A6Nxm8RtYGFkifXWowLWaA,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T20:14:04,A6Nxm8RtYGFkifXWowLWaA,add_to_cart,preview-air-jordan-1-high,size=12.5; quantity=1
+2026-12-14T20:14:04,A6Nxm8RtYGFkifXWowLWaA,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T20:14:05,A6Nxm8RtYGFkifXWowLWaA,view,,cart
+2026-12-14T20:14:05,A6Nxm8RtYGFkifXWowLWaA,purchase,preview-air-jordan-1-high,size=12.5; quantity=1
+2026-12-14T20:14:05,A6Nxm8RtYGFkifXWowLWaA,purchase,preview-air-jordan-1-high,size=9.5; quantity=1
+2026-12-14T20:14:05,A6Nxm8RtYGFkifXWowLWaA,view,,closet
+2026-12-14T20:14:10,A6Nxm8RtYGFkifXWowLWaA,view,,home
+2026-12-14T20:14:12,A6Nxm8RtYGFkifXWowLWaA,view,preview-vans-old-skool-black-white,shoe detail
+2026-12-14T20:14:14,A6Nxm8RtYGFkifXWowLWaA,add_to_cart,preview-vans-old-skool-black-white,size=10; quantity=1
+2026-12-14T20:14:14,A6Nxm8RtYGFkifXWowLWaA,view,preview-vans-old-skool-black-white,shoe detail
+2026-12-14T20:14:18,A6Nxm8RtYGFkifXWowLWaA,view,,cart
+2026-12-14T20:14:19,A6Nxm8RtYGFkifXWowLWaA,purchase,preview-vans-old-skool-black-white,size=10; quantity=1
+2026-12-14T20:14:19,A6Nxm8RtYGFkifXWowLWaA,view,,closet
+2026-12-14T21:12:08,BlCQqJ_j6tnkh12GjMKwiQ,view,,home
+2026-12-14T21:12:10,BlCQqJ_j6tnkh12GjMKwiQ,view,,raffles
+2026-12-14T21:12:19,BlCQqJ_j6tnkh12GjMKwiQ,view,,home
+2026-12-14T21:12:22,BlCQqJ_j6tnkh12GjMKwiQ,view,,raffles
+2026-12-14T21:15:10,36vJnPrHVTF9E1Eui-vRag,view,,home
+2026-12-14T21:15:15,36vJnPrHVTF9E1Eui-vRag,view,,raffles
+2026-12-14T21:15:29,36vJnPrHVTF9E1Eui-vRag,view,,home
+2026-12-14T21:15:34,36vJnPrHVTF9E1Eui-vRag,view,,raffles
+2026-12-14T21:16:42,36vJnPrHVTF9E1Eui-vRag,view,,home
+2026-12-14T21:16:43,36vJnPrHVTF9E1Eui-vRag,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T21:16:47,36vJnPrHVTF9E1Eui-vRag,add_to_cart,preview-nike-free-rn-flyknit,size=12; quantity=1
+2026-12-14T21:16:47,36vJnPrHVTF9E1Eui-vRag,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T21:18:37,QLEcHinP6wef0xUBTe6Mog,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T21:18:37,QLEcHinP6wef0xUBTe6Mog,view,,raffles
+2026-12-14T21:18:40,QLEcHinP6wef0xUBTe6Mog,view,,enter raffle 1
+2026-12-14T21:18:40,QLEcHinP6wef0xUBTe6Mog,view,,raffles
+2026-12-14T21:18:42,QLEcHinP6wef0xUBTe6Mog,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T21:18:44,QLEcHinP6wef0xUBTe6Mog,view,,raffles
+2026-12-14T21:20:20,Rux9DGhR9zP0SjnyZJLLNQ,view,,raffles
+2026-12-14T21:20:23,Rux9DGhR9zP0SjnyZJLLNQ,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T21:20:24,Rux9DGhR9zP0SjnyZJLLNQ,view,,raffles
+2026-12-14T21:22:04,-uwcKtdfoZdGIsMVMsJbuQ,view,,raffles
+2026-12-14T21:22:17,-uwcKtdfoZdGIsMVMsJbuQ,view,,raffles
+2026-12-14T21:22:24,-uwcKtdfoZdGIsMVMsJbuQ,view,,wishlist
+2026-12-14T21:22:25,-uwcKtdfoZdGIsMVMsJbuQ,view,,closet
+2026-12-14T21:22:26,-uwcKtdfoZdGIsMVMsJbuQ,view,,trending period=30d
+2026-12-14T21:23:54,-uwcKtdfoZdGIsMVMsJbuQ,view,,raffles
+2026-12-14T21:32:34,CmUb3fLkVmeLsHvtkuBTkg,view,,raffles
+2026-12-14T21:34:12,CmUb3fLkVmeLsHvtkuBTkg,view,,raffles
+2026-12-14T21:36:29,CmUb3fLkVmeLsHvtkuBTkg,view,,home
+2026-12-14T21:36:33,CmUb3fLkVmeLsHvtkuBTkg,search,,query=; category=running; era=all
+2026-12-14T21:37:32,CmUb3fLkVmeLsHvtkuBTkg,view,,home
+2026-12-14T21:37:46,CmUb3fLkVmeLsHvtkuBTkg,view,,raffles
+2026-12-14T21:40:25,CmUb3fLkVmeLsHvtkuBTkg,view,,raffles
+2026-12-14T21:40:52,CmUb3fLkVmeLsHvtkuBTkg,view,,enter raffle 2
+2026-12-14T21:40:52,CmUb3fLkVmeLsHvtkuBTkg,view,,raffles
+2026-12-14T21:41:05,CmUb3fLkVmeLsHvtkuBTkg,view,,raffles
+2026-12-14T21:41:09,CmUb3fLkVmeLsHvtkuBTkg,view,,raffles
+2026-12-14T21:42:05,CmUb3fLkVmeLsHvtkuBTkg,view,,home
+2026-12-14T21:42:14,CmUb3fLkVmeLsHvtkuBTkg,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T21:44:51,CmUb3fLkVmeLsHvtkuBTkg,view,,closet
+2026-12-14T21:53:01,-hCQ0e3xIQD3KyT0JOZtkg,view,,home
+2026-12-14T21:53:07,-hCQ0e3xIQD3KyT0JOZtkg,view,,raffles
+2026-12-14T21:53:08,-hCQ0e3xIQD3KyT0JOZtkg,view,,home
+2026-12-14T21:53:10,-hCQ0e3xIQD3KyT0JOZtkg,view,preview-new-balance-white-grey,shoe detail
+2026-12-14T22:20:15,4ALVEn8kFj8Kv20Hj1g3jg,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T22:22:13,vTPWYDsu_4kNWFD0JmLMGw,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T22:22:50,ulOuilVHsfrZCHyWKecudA,view,preview-nike-free-rn-flyknit,shoe detail
+2026-12-14T22:25:34,2Uaxn9tWOHqwg4GdMACqWQ,view,preview-new-balance-white-grey,shoe detail
+2026-12-14T22:27:01,2Uaxn9tWOHqwg4GdMACqWQ,view,,home
+2026-12-14T22:27:11,2Uaxn9tWOHqwg4GdMACqWQ,search,,query=; category=running; era=all
+2026-12-14T22:27:13,2Uaxn9tWOHqwg4GdMACqWQ,search,,query=; category=lifestyle; era=all
+2026-12-14T22:29:32,2Uaxn9tWOHqwg4GdMACqWQ,search,,query=; category=running; era=all
+2026-12-14T22:30:28,2Uaxn9tWOHqwg4GdMACqWQ,search,,query=; category=lifestyle; era=all
+2026-12-14T22:30:36,2Uaxn9tWOHqwg4GdMACqWQ,view,,closet
+2026-12-14T22:30:38,2Uaxn9tWOHqwg4GdMACqWQ,view,,home
+2026-12-14T22:32:54,2Uaxn9tWOHqwg4GdMACqWQ,add_to_cart,preview-air-jordan-1-high,size=10.5; quantity=1
+2026-12-14T22:32:54,2Uaxn9tWOHqwg4GdMACqWQ,view,,home
+2026-12-14T22:32:58,2Uaxn9tWOHqwg4GdMACqWQ,view,,cart
+2026-12-14T22:33:19,2Uaxn9tWOHqwg4GdMACqWQ,purchase,preview-air-jordan-1-high,size=10.5; quantity=1
+2026-12-14T22:33:19,2Uaxn9tWOHqwg4GdMACqWQ,view,,closet
+2026-12-14T22:33:29,2Uaxn9tWOHqwg4GdMACqWQ,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T22:33:35,2Uaxn9tWOHqwg4GdMACqWQ,view,,home
+2026-12-14T22:33:39,2Uaxn9tWOHqwg4GdMACqWQ,view,,cart
+2026-12-14T22:33:41,2Uaxn9tWOHqwg4GdMACqWQ,view,,closet
+2026-12-14T22:33:43,2Uaxn9tWOHqwg4GdMACqWQ,view,,closet
+2026-12-14T22:34:04,2Uaxn9tWOHqwg4GdMACqWQ,view,preview-air-jordan-1-high,shoe detail
+2026-12-14T22:34:48,2Uaxn9tWOHqwg4GdMACqWQ,view,preview-air-jordan-1-high,shoe detail

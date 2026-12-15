@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <title>Your shopper archetype — Sole Therapy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+</head>
+<body>
+    <div class="announcement"><p>GOOD SHOES. ZERO BUYER'S REMORSE. <span>All money here is make-believe.</span></p></div>
+    {% include "store_header.html" %}
+    {% include "flashes.html" %}
+
+    <main class="store-page">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow"><span class="eyebrow-dot"></span> My Shopper</p>
+                <h1>Your Shoetify Wrapped</h1>
+                <p>This is the type of shopper you are, based on your virtual closet.</p>
+            </div>
+        </div>
+
+        <section class="archetype-card" aria-labelledby="archetype-title">
+            <div class="archetype-card-copy">
+                <p class="archetype-label"><span aria-hidden="true">✦</span> Your current vibe</p>
+                <h2 id="archetype-title">{{ summary.archetype }}</h2>
+                <p>{{ summary.description }}</p>
+                <div class="archetype-actions">
+                    <a class="button button-dark" href="{{ url_for('closet') }}">View your closet <span aria-hidden="true">→</span></a>
+                    <a class="archetype-browse-link" href="{{ url_for('index') }}#featured">Explore shoes <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+            <div class="archetype-card-mark" aria-hidden="true"><span>✳</span></div>
+        </section>
+
+        <section class="archetype-details" aria-labelledby="closet-snapshot-title">
+            <div class="archetype-details-heading">
+                <div>
+                    <p class="eyebrow"><span class="eyebrow-dot"></span> The #'s</p>
+                    <h2 id="closet-snapshot-title">A Look Into Your Collection</h2>
+                </div>
+                <p>All spending is pretend, of course.</p>
+            </div>
+            <dl class="archetype-stats">
+                <div>
+                    <dt>Pairs Acquired</dt>
+                    <dd><strong>{{ pairs_kept }}</strong><span>In your virtual closet</span></dd>
+                </div>
+                <div>
+                    <dt>Your #1 Brand</dt>
+                    <dd><strong>{{ summary.favorite_brand or "Not yet" }}</strong><span>{% if summary.favorite_brand %}Your most-collected brand{% else %}Your first pair awaits{% endif %}</span></dd>
+                </div>
+                <div>
+                    <dt>Your closet's Market Value</dt>
+                    <dd><strong>${{ "%.2f"|format(summary.total_spent) }}</strong><span>Original pretend purchase prices</span></dd>
+                </div>
+            </dl>
+            <p class="archetype-note">Your snapshot reflects the pairs currently in your closet.</p>
+        </section>
+    </main>
+</body>
+</html>

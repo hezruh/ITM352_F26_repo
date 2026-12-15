@@ -1,0 +1,14 @@
+user_id,username,email,registration_date,total_purchases,total_spent
+anonymous,Anonymous User,anonymous@example.com,2026-12-01,2,270.0
+user_123,User 123,user123@example.com,2026-12-01,1,120.0
+user_456,User 456,user456@example.com,2026-12-01,0,0.0
+8TBgHsy9dck,User_8TBgHsy9,,2026-12-01T22:17:14,0,0.0
+lrffFcrPQI0,User_lrffFcrP,,2026-12-01T22:18:01,1,128.0
+CXMfU01_NVk,User_CXMfU01_,,2026-12-01T22:20:12,2,256.0
+CNV5GHetTvo,User_CNV5GHet,,2026-12-01T22:22:02,0,0.0
+z65M4Sox7sE,User_z65M4Sox,,2026-12-01T22:22:02,0,0.0
+uBJCaDsUW8E,User_uBJCaDsU,,2026-12-01T22:22:02,0,0.0
+aU8ELgrK868,User_aU8ELgrK,,2026-12-01T22:22:02,0,0.0
+pjQlplooFog,User_pjQlploo,,2026-12-01T22:22:02,0,0.0
+fZMP4oRy9uw,User_fZMP4oRy,,2026-12-01T22:22:29,0,0.0
+u7PNGJr_Z7Y,User_u7PNGJr_,,2026-12-12T18:23:15,0,0.0

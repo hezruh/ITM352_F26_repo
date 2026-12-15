@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <title>Price alert confirmation — Sole Therapy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+</head>
+<body>
+    <div class="announcement">
+        <p>GOOD SHOES. ZERO BUYER'S REMORSE. <span>All money here is make-believe.</span></p>
+    </div>
+    {% include "store_header.html" %}
+
+    <main class="store-page price-alert-success-page">
+        <section class="price-alert-success-card" aria-labelledby="price-alert-success-title">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Buy It IRL</p>
+            <h1 id="price-alert-success-title">Price alert confirmation</h1>
+            <p class="price-alert-confirmation">
+                You will be notified at <strong>{{ email }}</strong> when
+                <strong>{{ product.name }}</strong> reaches
+                <strong>${{ "%.2f"|format(target_price) }}</strong>.
+            </p>
+            <div class="price-alert-success-actions">
+                <a class="button button-dark"
+                   href="{{ url_for('shoe_detail', product_id=product.id) }}">
+                    Back to {{ product.name }}
+                </a>
+                <a class="button button-secondary" href="{{ url_for('index') }}#featured">
+                    Browse all shoes
+                </a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

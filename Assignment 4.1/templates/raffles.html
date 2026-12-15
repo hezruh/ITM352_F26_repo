@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+{% from "image_credit.html" import image_credit %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17211f">
+    <title>Raffles — Sole Therapy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='shoe-store.css') }}">
+</head>
+<body>
+    <div class="announcement">
+        <p>GOOD SHOES. ZERO BUYER'S REMORSE.
+            <span>All money here is make-believe.</span>
+        </p>
+    </div>
+
+    {% include "store_header.html" %}
+    {% include "flashes.html" %}
+
+    <main class="store-page">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow"><span class="eyebrow-dot"></span> Limited releases</p>
+                <h1>Sole Therapy's Virtual Raffles</h1>
+                <p>Enter for a chance to win limited-edition classics.</p>
+            </div>
+        </div>
+
+        {% if raffles %}
+        <div class="product-grid">
+            {% for raffle in raffles %}
+            <article class="product-card" data-raffle-id="{{ raffle.raffle_id }}">
+                <div class="product-image">
+                    <span class="product-badge">
+                        {% if raffle.drawn %}Drawn{% else %}Open{% endif %}
+                    </span>
+                    <a class="product-image-link"
+                       href="{{ url_for('shoe_detail', product_id=raffle.product.id) }}">
+                        <img src="{{ raffle.product.image_url }}"
+                             alt="{{ raffle.product.name }} sneaker">
+                    </a>
+                </div>
+
+                <div class="product-info">
+                    <div class="product-brand">{{ raffle.product.brand|upper }}</div>
+                    <h2>{{ raffle.product.name }}</h2>
+                    {{ image_credit(raffle.product) }}
+                    <p>{{ raffle.entry_count }} entr{{ "y" if raffle.entry_count == 1 else "ies" }}</p>
+
+                    {% if raffle.drawn %}
+                        {% if raffle.is_winner %}
+                        <p>You won! You have a chance to buy this pair.</p>
+                        <a class="add-button choose-size-link"
+                           href="{{ url_for('shoe_detail', product_id=raffle.product.id) }}">
+                            Choose a size
+                        </a>
+                        {% elif raffle.winner_user_id %}
+                        <p>The winner has been selected.</p>
+                        {% else %}
+                        <p>This raffle closed without entries.</p>
+                        {% endif %}
+                    {% elif raffle.has_entered %}
+                    <p>You are entered. Good luck!</p>
+                    {% else %}
+                    <form method="post"
+                          action="{{ url_for('enter_raffle_route', raffle_id=raffle.raffle_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button button-dark" type="submit">Enter raffle</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-collection">
+            <h2>No raffles are open right now.</h2>
+            <p>Check back later for a chance to win a limited-release pair.</p>
+            <a class="button button-dark" href="{{ url_for('index') }}#featured">
+                Browse shoes <span aria-hidden="true">→</span>
+            </a>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>
